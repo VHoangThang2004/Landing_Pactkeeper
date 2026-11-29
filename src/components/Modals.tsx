@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { X, Download, CheckCircle2, Info, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, Download, CheckCircle2, Info, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { HERO_SLIDES } from '../data/gameData';
+import type { GameVersionInfo } from '../hooks/useGameVersion';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface GalleryModalProps {
@@ -136,11 +137,37 @@ export function GalleryModal({ open, initialIndex, onClose }: GalleryModalProps)
 interface DownloadModalProps {
   open: boolean;
   onClose: () => void;
+  versionInfo: GameVersionInfo | null;
+  loading: boolean;
+  downloadUrl: string;
+  onRefresh: () => Promise<void>;
 }
 
-export function DownloadModal({ open, onClose }: DownloadModalProps) {
-  const { t } = useLanguage();
-  const downloadUrl = (import.meta.env.VITE_DOWNLOAD_URL as string | undefined)?.trim();
+function formatReleaseDate(iso?: string, lang: 'en' | 'vi' = 'en'): string {
+  if (!iso) return '';
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return '';
+  return parsed.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+export function DownloadModal({
+  open,
+  onClose,
+  versionInfo,
+  loading,
+  downloadUrl,
+  onRefresh,
+}: DownloadModalProps) {
+  const { lang, t } = useLanguage();
+
+  useEffect(() => {
+    if (!open) return;
+    void onRefresh();
+  }, [open, onRefresh]);
 
   useEffect(() => {
     if (!open) return;
@@ -153,6 +180,21 @@ export function DownloadModal({ open, onClose }: DownloadModalProps) {
 
   if (!open) return null;
 
+  const updatedDate = formatReleaseDate(versionInfo?.updatedAt, lang);
+  const versionSubtitle = versionInfo?.latestVersion
+    ? [
+        `${t.downloadModal.versionPrefix} v${versionInfo.latestVersion}`,
+        versionInfo.minSupportedVersion
+          ? `${t.downloadModal.minSupportedLabel} v${versionInfo.minSupportedVersion}`
+          : '',
+        updatedDate ? `${t.downloadModal.updatedLabel}: ${updatedDate}` : '',
+      ]
+        .filter(Boolean)
+        .join(' • ')
+    : t.downloadModal.version;
+
+  const isChecking = loading && !downloadUrl;
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
@@ -160,7 +202,7 @@ export function DownloadModal({ open, onClose }: DownloadModalProps) {
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg rounded-2xl p-6 sm:p-7 pk-card-elevated"
+        className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl p-6 sm:p-7 pk-card-elevated"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute top-4 right-4">
@@ -173,7 +215,7 @@ export function DownloadModal({ open, onClose }: DownloadModalProps) {
           />
         </div>
 
-        <div className="flex items-center gap-3.5 mb-5">
+        <div className="flex items-center gap-3.5 mb-5 pr-8">
           <div
             className="w-12 h-12 rounded-xl p-1.5 flex items-center justify-center shrink-0"
             style={{
@@ -195,7 +237,7 @@ export function DownloadModal({ open, onClose }: DownloadModalProps) {
               {t.downloadModal.title}
             </h3>
             <p className="text-xs font-mono" style={{ color: 'var(--color-text-accent)' }}>
-              {t.downloadModal.version}
+              {versionSubtitle}
             </p>
           </div>
         </div>
@@ -205,22 +247,57 @@ export function DownloadModal({ open, onClose }: DownloadModalProps) {
           style={{
             backgroundColor: downloadUrl
               ? 'var(--color-success-muted)'
-              : 'var(--color-warning-muted)',
+              : isChecking
+                ? 'var(--color-surface-subtle, var(--color-accent-muted))'
+                : 'var(--color-warning-muted)',
             border: downloadUrl
               ? '1px solid var(--color-border-success)'
-              : '1px solid var(--color-border-warning)',
+              : isChecking
+                ? '1px solid var(--color-border-emphasized)'
+                : '1px solid var(--color-border-warning)',
             color: downloadUrl
               ? 'var(--color-on-success-muted)'
-              : 'var(--color-on-warning-muted)',
+              : isChecking
+                ? 'var(--color-text-secondary)'
+                : 'var(--color-on-warning-muted)',
           }}
         >
           {downloadUrl ? (
             <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+          ) : isChecking ? (
+            <RefreshCw className="w-4 h-4 shrink-0 mt-0.5 animate-spin" />
           ) : (
             <Info className="w-4 h-4 shrink-0 mt-0.5" />
           )}
-          <span>{downloadUrl ? t.downloadModal.readyMsg : t.downloadModal.noLinkMsg}</span>
+          <span>
+            {downloadUrl
+              ? t.downloadModal.readyMsg
+              : isChecking
+                ? t.downloadModal.checkingMsg
+                : t.downloadModal.noLinkMsg}
+          </span>
         </div>
+
+        {versionInfo?.patchNotes && (
+          <div className="mb-5">
+            <p
+              className="text-xs font-mono uppercase tracking-wider mb-2"
+              style={{ color: 'var(--color-text-secondary)' }}
+            >
+              {t.downloadModal.patchNotesTitle}
+            </p>
+            <div
+              className="rounded-xl p-3.5 text-xs leading-relaxed whitespace-pre-line max-h-36 overflow-y-auto"
+              style={{
+                backgroundColor: 'var(--color-background-card)',
+                border: '1px solid var(--color-border-subtle)',
+                color: 'var(--color-text-primary)',
+              }}
+            >
+              {versionInfo.patchNotes}
+            </div>
+          </div>
+        )}
 
         <div className="mb-6">
           <p

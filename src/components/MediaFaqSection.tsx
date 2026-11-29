@@ -20,11 +20,12 @@ import { useLanguage } from '../i18n/LanguageContext';
 interface MediaFaqSectionProps {
   onDownloadClick: () => void;
   onGalleryClick: (index: number) => void;
+  latestVersion?: string;
 }
 
 type HubTab = 'gallery' | 'quickstart' | 'faq';
 
-export function MediaFaqSection({ onDownloadClick, onGalleryClick }: MediaFaqSectionProps) {
+export function MediaFaqSection({ onDownloadClick, onGalleryClick, latestVersion }: MediaFaqSectionProps) {
   const { lang, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<HubTab>('quickstart');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -324,7 +325,13 @@ export function MediaFaqSection({ onDownloadClick, onGalleryClick }: MediaFaqSec
                 size="lg"
                 onClick={onDownloadClick}
                 icon={<Download className="w-5 h-5" />}
-                label={t.finalCta.btn}
+                label={
+                  latestVersion
+                    ? lang === 'vi'
+                      ? `Tải Pactkeeper v${latestVersion} Ngay`
+                      : `Download Pactkeeper v${latestVersion}`
+                    : t.finalCta.btn
+                }
               />
             </div>
           </div>

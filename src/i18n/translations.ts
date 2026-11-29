@@ -205,12 +205,17 @@ export const TRANSLATIONS = {
     downloadModal: {
       title: 'Download Pactkeeper (Windows PC)',
       version: 'Version Demo 0.901 • 127.73 MB (.zip)',
+      versionPrefix: 'Latest Release',
+      minSupportedLabel: 'Min',
+      updatedLabel: 'Updated',
+      checkingMsg: 'Checking latest release from game server...',
       readyMsg: 'Your direct download link is configured and ready.',
       noLinkMsg:
-        'Public CDN download URL (VITE_DOWNLOAD_URL) is not configured yet for this preview. You can run the local build directly from SEP490/Demo/Demo 0.901.zip or set VITE_DOWNLOAD_URL in .env before deploying to Vercel.',
+        'No public download URL is published yet. Publish DownloadUrl in Admin Balance & Releases (Tab 2) or set VITE_DOWNLOAD_URL in .env.',
+      patchNotesTitle: 'Patch Notes:',
       stepsTitle: 'Quick Install Guide:',
       steps: [
-        'Download & extract Demo 0.901.zip to any folder on Windows 10/11.',
+        'Download & extract the game .zip archive to any folder on Windows 10/11.',
         'Run PACTKEEPER.exe (under 150 MB total footprint).',
         'Sign in with Google and complete Chapter 0 to unlock Ranked PvP.',
       ],
@@ -422,12 +427,17 @@ export const TRANSLATIONS = {
     downloadModal: {
       title: 'Tải Pactkeeper (Windows PC)',
       version: 'Phiên bản Demo 0.901 • 127.73 MB (.zip)',
+      versionPrefix: 'Bản phát hành mới nhất',
+      minSupportedLabel: 'Tối thiểu',
+      updatedLabel: 'Cập nhật',
+      checkingMsg: 'Đang kiểm tra phiên bản mới nhất từ máy chủ...',
       readyMsg: 'Đường dẫn tải trực tiếp đã sẵn sàng.',
       noLinkMsg:
-        'Biến môi trường VITE_DOWNLOAD_URL chưa được cấu hình cho bản xem trước này. Bạn có thể giải nén trực tiếp file SEP490/Demo/Demo 0.901.zip hoặc gắn link GitHub Releases / Google Drive vào .env trước khi deploy Vercel.',
+        'Chưa có đường dẫn tải công khai. Hãy phát hành DownloadUrl trong Admin Balance & Releases (Tab 2) hoặc cấu hình biến VITE_DOWNLOAD_URL trong .env.',
+      patchNotesTitle: 'Ghi chú phiên bản (Patch Notes):',
       stepsTitle: 'Hướng dẫn cài đặt nhanh:',
       steps: [
-        'Tải và giải nén file Demo 0.901.zip vào thư mục bất kỳ trên Windows 10/11.',
+        'Tải và giải nén gói game (.zip) vào thư mục bất kỳ trên Windows 10/11.',
         'Chạy file PACTKEEPER.exe (tổng dung lượng nhẹ dưới 150 MB).',
         'Đăng nhập bằng Google và hoàn thành Chương 0 để mở khóa Ranked PvP.',
       ],

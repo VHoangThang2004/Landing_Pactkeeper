@@ -10,12 +10,21 @@ import { ChroniclesSection } from './components/ChroniclesSection';
 import { MediaFaqSection } from './components/MediaFaqSection';
 import { Footer } from './components/Footer';
 import { DownloadModal, GalleryModal } from './components/Modals';
+import { useGameVersion } from './hooks/useGameVersion';
 
 function LandingShell() {
   const activeId = useActiveSection();
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [downloadOpen, setDownloadOpen] = useState(false);
+  const {
+    versionInfo,
+    loading: versionLoading,
+    effectiveDownloadUrl,
+    refresh: refreshGameVersion,
+  } = useGameVersion();
+
+  const latestVersion = versionInfo?.latestVersion || undefined;
 
   const openGallery = (idx: number) => {
     setGalleryIndex(idx);
@@ -31,6 +40,7 @@ function LandingShell() {
         <HeroSection
           onDownloadClick={() => setDownloadOpen(true)}
           onGalleryClick={openGallery}
+          latestVersion={latestVersion}
         />
         {/* 02: Core Gameplay — Time Sight 0.3s Instant, 4 Modes & 7 Ranks, Fair Play */}
         <CombatArenaDeck />
@@ -44,6 +54,7 @@ function LandingShell() {
         <MediaFaqSection
           onDownloadClick={() => setDownloadOpen(true)}
           onGalleryClick={openGallery}
+          latestVersion={latestVersion}
         />
       </main>
       <Footer />
@@ -52,7 +63,14 @@ function LandingShell() {
         initialIndex={galleryIndex}
         onClose={() => setGalleryOpen(false)}
       />
-      <DownloadModal open={downloadOpen} onClose={() => setDownloadOpen(false)} />
+      <DownloadModal
+        open={downloadOpen}
+        onClose={() => setDownloadOpen(false)}
+        versionInfo={versionInfo}
+        loading={versionLoading}
+        downloadUrl={effectiveDownloadUrl}
+        onRefresh={refreshGameVersion}
+      />
     </div>
   );
 }

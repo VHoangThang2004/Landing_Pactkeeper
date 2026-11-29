@@ -19,11 +19,12 @@ import { AmbientParticles } from './AmbientParticles';
 interface HeroSectionProps {
   onDownloadClick: () => void;
   onGalleryClick: (index: number) => void;
+  latestVersion?: string;
 }
 
 const SLIDE_INTERVAL_MS = 4600;
 
-export function HeroSection({ onDownloadClick, onGalleryClick }: HeroSectionProps) {
+export function HeroSection({ onDownloadClick, onGalleryClick, latestVersion }: HeroSectionProps) {
   const { lang, t } = useLanguage();
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -112,7 +113,13 @@ export function HeroSection({ onDownloadClick, onGalleryClick }: HeroSectionProp
                   <Badge
                     variant="yellow"
                     icon={<Sparkles className="w-3.5 h-3.5" />}
-                    label={t.hero.badge}
+                    label={
+                      latestVersion
+                        ? lang === 'vi'
+                          ? `Bản PC Windows v${latestVersion} • Miễn Phí 100%`
+                          : `v${latestVersion} Windows PC Build • Free-to-Play`
+                        : t.hero.badge
+                    }
                   />
                   <span
                     className="font-mono text-[11px] uppercase tracking-[0.2em]"
@@ -156,7 +163,7 @@ export function HeroSection({ onDownloadClick, onGalleryClick }: HeroSectionProp
                   size="lg"
                   onClick={onDownloadClick}
                   icon={<Download className="w-5 h-5" />}
-                  label={`${t.hero.ctaPrimary} · ${t.hero.ctaSub}`}
+                  label={`${t.hero.ctaPrimary} · ${latestVersion ? `v${latestVersion}` : t.hero.ctaSub}`}
                 />
               </div>
 
