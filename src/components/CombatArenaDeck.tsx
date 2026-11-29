@@ -19,11 +19,16 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { RANK_TIERS } from '../data/gameData';
+import type { LegalDocId } from '../data/legalPolicies';
 import { useLanguage } from '../i18n/LanguageContext';
 
 type CombatTab = 'timeline' | 'modes' | 'fairness';
 
-export function CombatArenaDeck() {
+interface CombatArenaDeckProps {
+  onOpenLegal: (doc: LegalDocId) => void;
+}
+
+export function CombatArenaDeck({ onOpenLegal }: CombatArenaDeckProps) {
   const { lang, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<CombatTab>('timeline');
   const [selectedRankIdx, setSelectedRankIdx] = useState(3);
@@ -317,26 +322,35 @@ export function CombatArenaDeck() {
                 })}
               </div>
 
-              <div className="pk-card px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="pk-card px-5 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
                 <p
-                  className="text-sm text-center sm:text-left font-medium"
+                  className="text-sm text-center md:text-left font-medium"
                   style={{ color: 'var(--color-text-secondary)' }}
                 >
                   {t.fairness.topupNote}
                 </p>
-                {topupUrl ? (
+                <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
                   <Button
                     variant="secondary"
                     size="sm"
-                    href={topupUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    icon={<ExternalLink className="w-3.5 h-3.5" />}
-                    label={t.fairness.topupBtn}
+                    onClick={() => onOpenLegal('fair-play')}
+                    icon={<ShieldCheck className="w-3.5 h-3.5" />}
+                    label={t.fairness.policyBtn}
                   />
-                ) : (
-                  <Badge variant="success" label="PayOS • VietQR Verified" />
-                )}
+                  {topupUrl ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      href={topupUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      icon={<ExternalLink className="w-3.5 h-3.5" />}
+                      label={t.fairness.topupBtn}
+                    />
+                  ) : (
+                    <Badge variant="success" label="PayOS • VietQR Verified" />
+                  )}
+                </div>
               </div>
             </motion.div>
           )}

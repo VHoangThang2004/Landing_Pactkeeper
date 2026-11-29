@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { Navbar } from './components/Navbar';
 import { SectionRail, useActiveSection } from './components/SectionRail';
@@ -10,7 +10,9 @@ import { ChroniclesSection } from './components/ChroniclesSection';
 import { MediaFaqSection } from './components/MediaFaqSection';
 import { Footer } from './components/Footer';
 import { DownloadModal, GalleryModal } from './components/Modals';
+import { LegalModal } from './components/LegalModal';
 import { ROSTER_UNITS } from './data/gameData';
+import { parseLegalHash, type LegalDocId } from './data/legalPolicies';
 import { useGameVersion } from './hooks/useGameVersion';
 import { useActiveBanners } from './hooks/useActiveBanners';
 
@@ -20,6 +22,33 @@ function LandingShell() {
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [selectedUnitId, setSelectedUnitId] = useState('assassin');
+  const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(() =>
+    typeof window !== 'undefined' ? parseLegalHash(window.location.hash) : null,
+  );
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const parsed = parseLegalHash(window.location.hash);
+      setLegalDoc(parsed);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const openLegal = useCallback((doc: LegalDocId) => {
+    setLegalDoc(doc);
+    const targetHash = `#legal/${doc}`;
+    if (window.location.hash !== targetHash) {
+      window.history.replaceState(null, '', targetHash);
+    }
+  }, []);
+
+  const closeLegal = useCallback(() => {
+    setLegalDoc(null);
+    if (parseLegalHash(window.location.hash)) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+  }, []);
 
   const {
     versionInfo,
@@ -72,7 +101,7 @@ function LandingShell() {
           featuredBanner={featuredBanner}
         />
         {/* 02: Core Gameplay — Time Sight & Instant Timeline, 4 Modes & 7 Ranks, Fair Play */}
-        <CombatArenaDeck />
+        <CombatArenaDeck onOpenLegal={openLegal} />
         {/* 03: The 7 Playable Units (Concise Introduction Showcase + Slayer Dual-Class) */}
         <ClassesRosterSection
           units={ROSTER_UNITS}
@@ -96,7 +125,7 @@ function LandingShell() {
           latestVersion={latestVersion}
         />
       </main>
-      <Footer />
+      <Footer onOpenLegal={openLegal} />
       <GalleryModal
         open={galleryOpen}
         initialIndex={galleryIndex}
@@ -109,6 +138,12 @@ function LandingShell() {
         loading={versionLoading}
         downloadUrl={effectiveDownloadUrl}
         onRefresh={refreshGameVersion}
+        onOpenLegal={openLegal}
+      />
+      <LegalModal
+        activeDoc={legalDoc}
+        onSelectDoc={openLegal}
+        onClose={closeLegal}
       />
     </div>
   );

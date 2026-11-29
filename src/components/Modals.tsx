@@ -4,6 +4,7 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { HERO_SLIDES } from '../data/gameData';
+import type { LegalDocId } from '../data/legalPolicies';
 import type { GameVersionInfo } from '../hooks/useGameVersion';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -141,6 +142,7 @@ interface DownloadModalProps {
   loading: boolean;
   downloadUrl: string;
   onRefresh: () => Promise<void>;
+  onOpenLegal: (doc: LegalDocId) => void;
 }
 
 function formatReleaseDate(iso?: string, lang: 'en' | 'vi' = 'en'): string {
@@ -161,6 +163,7 @@ export function DownloadModal({
   loading,
   downloadUrl,
   onRefresh,
+  onOpenLegal,
 }: DownloadModalProps) {
   const { lang, t } = useLanguage();
 
@@ -320,6 +323,40 @@ export function DownloadModal({
             ))}
           </ol>
         </div>
+
+        <p
+          className="text-xs leading-relaxed mb-5 pt-3"
+          style={{
+            color: 'var(--color-text-secondary)',
+            borderTop: '1px solid var(--color-border)',
+          }}
+        >
+          {t.downloadModal.legalPrefix}{' '}
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenLegal('terms');
+            }}
+            className="font-semibold hover:underline cursor-pointer"
+            style={{ color: 'var(--color-text-accent)' }}
+          >
+            {t.footer.legalTerms}
+          </button>{' '}
+          {t.downloadModal.legalAnd}{' '}
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenLegal('privacy');
+            }}
+            className="font-semibold hover:underline cursor-pointer"
+            style={{ color: 'var(--color-text-accent)' }}
+          >
+            {t.footer.legalPrivacy}
+          </button>
+          {t.downloadModal.legalSuffix.startsWith('.') ? t.downloadModal.legalSuffix : ` ${t.downloadModal.legalSuffix}`}
+        </p>
 
         <div className="flex items-center justify-end gap-3">
           <Button variant="secondary" size="sm" onClick={onClose} label={t.downloadModal.closeBtn} />
