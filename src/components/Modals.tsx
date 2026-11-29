@@ -109,7 +109,7 @@ export function GalleryModal({ open, initialIndex, onClose }: GalleryModalProps)
             </span>
           </div>
 
-          <div className="grid grid-cols-6 gap-2">
+          <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
             {HERO_SLIDES.map((item, i) => (
               <button
                 key={item.src}

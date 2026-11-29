@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowRight,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Download,
   Expand,
+  Flame,
   Images,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
-import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { HERO_SLIDES } from '../data/gameData';
+import type { ActiveGachaBanner } from '../hooks/useActiveBanners';
 import { useLanguage } from '../i18n/LanguageContext';
 import { AmbientParticles } from './AmbientParticles';
 
@@ -20,11 +21,17 @@ interface HeroSectionProps {
   onDownloadClick: () => void;
   onGalleryClick: (index: number) => void;
   latestVersion?: string;
+  featuredBanner?: ActiveGachaBanner | null;
 }
 
 const SLIDE_INTERVAL_MS = 4600;
 
-export function HeroSection({ onDownloadClick, onGalleryClick, latestVersion }: HeroSectionProps) {
+export function HeroSection({
+  onDownloadClick,
+  onGalleryClick,
+  latestVersion,
+  featuredBanner,
+}: HeroSectionProps) {
   const { lang, t } = useLanguage();
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -92,10 +99,46 @@ export function HeroSection({ onDownloadClick, onGalleryClick, latestVersion }: 
             transition={{ duration: 0.65 }}
             className="lg:col-span-7 space-y-6"
           >
-            {/* Crest + Index Tag */}
-            <div className="flex items-center gap-4">
+            {/* Live Rate-Up Event Announcement Pill */}
+            {featuredBanner && featuredBanner.isLimited && (
+              <a
+                href="#events"
+                className="group inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all max-w-full"
+                style={{
+                  backgroundColor: 'color-mix(in srgb, var(--color-error-muted) 75%, var(--color-background-card))',
+                  border: '1px solid var(--color-border-emphasized)',
+                  color: 'var(--color-text-primary)',
+                }}
+              >
+                <span
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase shrink-0"
+                  style={{ backgroundColor: 'var(--color-error)', color: '#fff' }}
+                >
+                  <Flame className="w-3 h-3" />
+                  {lang === 'vi' ? 'EVENT MỚI' : 'RATE-UP'}
+                </span>
+                <span className="truncate">
+                  <strong style={{ color: 'var(--color-text-accent)' }}>
+                    {featuredBanner.name}
+                  </strong>
+                  {' — '}
+                  {featuredBanner.totalFeaturedRatePercent > 0
+                    ? lang === 'vi'
+                      ? `Tướng Slayer (${featuredBanner.totalFeaturedRatePercent}% Rate-Up)`
+                      : `Slayer Dual-Class (${featuredBanner.totalFeaturedRatePercent}% Rate-Up)`
+                    : featuredBanner.description}
+                </span>
+                <ArrowRight
+                  className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5"
+                  style={{ color: 'var(--color-icon-accent)' }}
+                />
+              </a>
+            )}
+
+            {/* Royal Crest Brand Mark */}
+            <div className="flex items-center gap-3.5">
               <div
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl p-1.5 shrink-0 flex items-center justify-center"
+                className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-1.5 shrink-0 flex items-center justify-center"
                 style={{
                   backgroundColor: 'var(--color-background-card)',
                   border: '1px solid var(--color-border-emphasized)',
@@ -108,32 +151,16 @@ export function HeroSection({ onDownloadClick, onGalleryClick, latestVersion }: 
                   className="w-full h-full object-contain pixel-art pk-logo-glow"
                 />
               </div>
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Badge
-                    variant="yellow"
-                    icon={<Sparkles className="w-3.5 h-3.5" />}
-                    label={
-                      latestVersion
-                        ? lang === 'vi'
-                          ? `Bản PC Windows v${latestVersion} • Miễn Phí 100%`
-                          : `v${latestVersion} Windows PC Build • Free-to-Play`
-                        : t.hero.badge
-                    }
-                  />
-                  <span
-                    className="font-mono text-[11px] uppercase tracking-[0.2em]"
-                    style={{ color: 'var(--color-text-secondary)' }}
-                  >
-                    01 / 06
-                  </span>
-                </div>
-                <p
-                  className="text-xs font-mono uppercase tracking-[0.16em]"
+              <div className="leading-tight">
+                <span className="pk-brand-title font-extrabold text-lg sm:text-xl pk-gold-text block">
+                  PACTKEEPER
+                </span>
+                <span
+                  className="text-xs font-mono uppercase tracking-[0.18em]"
                   style={{ color: 'var(--color-text-secondary)' }}
                 >
-                  Unity 6 • ASP.NET Core • Headless 1v1 PvP
-                </p>
+                  {lang === 'vi' ? 'Game Chiến Thuật RPG 1v1' : '2-Player Online Strategy RPG'}
+                </span>
               </div>
             </div>
 
@@ -272,7 +299,12 @@ export function HeroSection({ onDownloadClick, onGalleryClick, latestVersion }: 
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-6 gap-1.5">
+                  <div
+                    className="grid gap-1.5"
+                    style={{
+                      gridTemplateColumns: `repeat(${HERO_SLIDES.length}, minmax(0, 1fr))`,
+                    }}
+                  >
                     {HERO_SLIDES.map((s, i) => (
                       <button
                         key={s.src}

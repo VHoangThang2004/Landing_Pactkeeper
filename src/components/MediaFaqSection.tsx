@@ -34,7 +34,14 @@ export function MediaFaqSection({ onDownloadClick, onGalleryClick, latestVersion
 
   const tabs: { id: HubTab; icon: typeof Images; label: { en: string; vi: string } }[] = [
     { id: 'quickstart', icon: Rocket, label: { en: 'Quick Start & Specs', vi: 'Bắt Đầu & Cấu Hình' } },
-    { id: 'gallery', icon: Images, label: { en: 'Media Gallery (6)', vi: 'Thư Viện Ảnh (6)' } },
+    {
+      id: 'gallery',
+      icon: Images,
+      label: {
+        en: `Media Gallery (${HERO_SLIDES.length})`,
+        vi: `Thư Viện Ảnh (${HERO_SLIDES.length})`,
+      },
+    },
     { id: 'faq', icon: HelpCircle, label: { en: 'FAQ', vi: 'Câu Hỏi Thường Gặp' } },
   ];
 

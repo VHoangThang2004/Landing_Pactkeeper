@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Calendar, Newspaper, X } from 'lucide-react';
+import { ArrowRight, Calendar, Flame, Newspaper, X } from 'lucide-react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
@@ -10,14 +10,24 @@ import {
   type ChronicleArticle,
   type ChronicleCategory,
 } from '../data/chronicles';
+import type { ActiveGachaBanner } from '../hooks/useActiveBanners';
 import { useLanguage } from '../i18n/LanguageContext';
+import { BannerSpotlight } from './BannerSpotlight';
 
+type HubMode = 'banners' | 'news';
 type FilterTab = 'all' | ChronicleCategory;
+
+interface ChroniclesSectionProps {
+  banners: ActiveGachaBanner[];
+  isLiveBanners: boolean;
+  onInspectUnit: (unitId: string) => void;
+  onDownloadClick: () => void;
+}
 
 const CATEGORY_LABELS: Record<FilterTab, { en: string; vi: string }> = {
   all: { en: 'All', vi: 'Tất Cả' },
-  patch: { en: 'Patch Notes', vi: 'Cập Nhật' },
   event: { en: 'Events', vi: 'Sự Kiện' },
+  patch: { en: 'Patch Notes', vi: 'Cập Nhật' },
   dev: { en: 'Dev Notes', vi: 'Nhật Ký Dev' },
 };
 
@@ -27,8 +37,14 @@ const CATEGORY_BADGE_VARIANT: Record<ChronicleCategory, 'yellow' | 'info' | 'suc
   dev: 'success',
 };
 
-export function ChroniclesSection() {
+export function ChroniclesSection({
+  banners,
+  isLiveBanners,
+  onInspectUnit,
+  onDownloadClick,
+}: ChroniclesSectionProps) {
   const { lang } = useLanguage();
+  const [hubMode, setHubMode] = useState<HubMode>('banners');
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
   const [featuredIdx, setFeaturedIdx] = useState(0);
   const [readingArticle, setReadingArticle] = useState<ChronicleArticle | null>(null);
@@ -38,11 +54,12 @@ export function ChroniclesSection() {
     activeTab === 'all' ? CHRONICLES : CHRONICLES.filter((c) => c.category === activeTab);
 
   useEffect(() => {
+    if (hubMode !== 'news') return;
     const timer = window.setInterval(() => {
       setFeaturedIdx((prev) => (prev + 1) % featuredList.length);
     }, 5200);
     return () => window.clearInterval(timer);
-  }, [featuredList.length]);
+  }, [hubMode, featuredList.length]);
 
   useEffect(() => {
     if (!readingArticle) return;
@@ -55,6 +72,25 @@ export function ChroniclesSection() {
 
   const activeFeatured = featuredList[featuredIdx] ?? CHRONICLES[0];
 
+  const modeTabs: { id: HubMode; icon: typeof Flame; label: { en: string; vi: string } }[] = [
+    {
+      id: 'banners',
+      icon: Flame,
+      label: {
+        en: `Summon Banners (${banners.length})`,
+        vi: `Banner Sự Kiện (${banners.length})`,
+      },
+    },
+    {
+      id: 'news',
+      icon: Newspaper,
+      label: {
+        en: 'News & Patch Notes',
+        vi: 'Tin Tức & Cập Nhật',
+      },
+    },
+  ];
+
   return (
     <section
       id="chronicles"
@@ -62,35 +98,41 @@ export function ChroniclesSection() {
       style={{ borderTop: '1px solid var(--color-border)' }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Editorial Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-          <div>
+        {/* Editorial Header + Clear 2-Mode Switcher */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
+          <div className="min-w-0 flex-1">
             <span className="pk-eyebrow">
-              05 · {lang === 'vi' ? 'BẢN TIN & CẬP NHẬT' : 'CHRONICLES & DISPATCHES'}
+              05 · {lang === 'vi' ? 'SỰ KIỆN & BẢN TIN' : 'EVENTS & DISPATCHES'}
             </span>
             <h2 className="pk-section-title font-bold text-3xl sm:text-4xl mt-2">
-              {lang === 'vi' ? 'Tin Tức Mới Từ Divine Eye Realm' : 'Latest News & Patch Dispatches'}
+              {hubMode === 'banners'
+                ? lang === 'vi'
+                  ? 'Banner Triệu Hồi Đang Mở'
+                  : 'Active Summon Banners'
+                : lang === 'vi'
+                  ? 'Tin Tức & Bản Cập Nhật Mới'
+                  : 'Latest News & Patch Dispatches'}
             </h2>
           </div>
 
-          {/* Animated Category Tabs */}
           <div
-            className="inline-flex items-center gap-1 p-1 rounded-xl self-start md:self-auto"
+            className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-xl shrink-0 self-start lg:self-auto"
             style={{
               backgroundColor: 'var(--color-background-card)',
               border: '1px solid var(--color-border)',
             }}
           >
-            {(Object.keys(CATEGORY_LABELS) as FilterTab[]).map((tab) => {
-              const selected = activeTab === tab;
+            {modeTabs.map((tab) => {
+              const selected = hubMode === tab.id;
+              const Icon = tab.icon;
               return (
                 <button
-                  key={tab}
+                  key={tab.id}
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  onClick={() => setActiveTab(tab)}
-                  className="relative px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                  onClick={() => setHubMode(tab.id)}
+                  className="relative inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   style={{
                     color: selected
                       ? 'var(--color-on-accent)'
@@ -99,142 +141,205 @@ export function ChroniclesSection() {
                 >
                   {selected && (
                     <motion.span
-                      layoutId="pk-chronicles-tab"
+                      layoutId="pk-chronicles-hub-mode"
                       transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                       className="absolute inset-0 rounded-lg"
                       style={{ backgroundColor: 'var(--color-accent)' }}
                     />
                   )}
-                  <span className="relative z-10">{CATEGORY_LABELS[tab][lang]}</span>
+                  <Icon className="relative z-10 w-3.5 h-3.5 shrink-0" />
+                  <span className="relative z-10">{tab.label[lang]}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* 2-Column Editorial Split */}
-        <div className="grid lg:grid-cols-12 gap-7 items-stretch">
-          {/* Left: Featured Carousel */}
-          <div className="lg:col-span-6">
-            <div
-              onClick={() => setReadingArticle(activeFeatured)}
-              className="group relative h-full min-h-[340px] rounded-2xl overflow-hidden pk-crest-frame cursor-pointer flex flex-col justify-end"
+        <AnimatePresence mode="wait">
+          {hubMode === 'banners' ? (
+            <motion.div
+              key="banners"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24 }}
             >
-              <AnimatePresence mode="sync">
-                <motion.img
-                  key={activeFeatured.id}
-                  src={activeFeatured.image}
-                  alt={activeFeatured.title[lang]}
-                  initial={{ opacity: 0, scale: 1.06 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.7 }}
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-              </AnimatePresence>
-
-              <div className="absolute inset-0 bg-gradient-to-t from-[#070A14]/95 via-[#070A14]/45 to-transparent" />
-
-              <div className="relative z-10 p-6 sm:p-7 space-y-3">
-                <div className="flex items-center gap-3">
-                  <Badge
-                    variant={CATEGORY_BADGE_VARIANT[activeFeatured.category]}
-                    label={CATEGORY_LABELS[activeFeatured.category][lang]}
-                  />
-                  <span className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-300">
-                    <Calendar className="w-3.5 h-3.5" />
-                    {activeFeatured.date}
-                  </span>
-                </div>
-                <h3 className="font-display font-bold text-xl sm:text-2xl text-white leading-snug group-hover:text-[#F2BF4E] transition-colors">
-                  {activeFeatured.title[lang]}
-                </h3>
-                <p className="text-sm text-slate-300 line-clamp-2">
-                  {activeFeatured.summary[lang]}
-                </p>
-
-                {/* Carousel Dots */}
+              <BannerSpotlight
+                banners={banners}
+                isLive={isLiveBanners}
+                onInspectUnit={onInspectUnit}
+                onDownloadClick={onDownloadClick}
+              />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="news"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24 }}
+              className="grid lg:grid-cols-12 gap-7 items-stretch"
+            >
+              {/* Left: Featured Dispatch Carousel */}
+              <div className="lg:col-span-6">
                 <div
-                  className="flex items-center gap-2 pt-2"
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={() => setReadingArticle(activeFeatured)}
+                  className="group relative h-full min-h-[360px] rounded-2xl overflow-hidden pk-crest-frame cursor-pointer flex flex-col justify-end"
                 >
-                  {featuredList.map((f, i) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setFeaturedIdx(i)}
-                      aria-label={`Featured ${i + 1}`}
-                      className="h-1.5 rounded-full transition-all cursor-pointer"
-                      style={{
-                        width: i === featuredIdx ? '28px' : '10px',
-                        backgroundColor:
-                          i === featuredIdx ? '#F2BF4E' : 'rgba(255,255,255,0.3)',
-                      }}
+                  <AnimatePresence mode="sync">
+                    <motion.img
+                      key={activeFeatured.id}
+                      src={activeFeatured.image}
+                      alt={activeFeatured.title[lang]}
+                      initial={{ opacity: 0, scale: 1.06 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.7 }}
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                     />
-                  ))}
+                  </AnimatePresence>
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#070A14]/95 via-[#070A14]/45 to-transparent" />
+
+                  <div className="relative z-10 p-6 sm:p-7 space-y-3">
+                    <div className="flex items-center gap-3">
+                      <Badge
+                        variant={CATEGORY_BADGE_VARIANT[activeFeatured.category]}
+                        label={CATEGORY_LABELS[activeFeatured.category][lang]}
+                      />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-300">
+                        <Calendar className="w-3.5 h-3.5" />
+                        {activeFeatured.date}
+                      </span>
+                    </div>
+                    <h3 className="font-display font-bold text-xl sm:text-2xl text-white leading-snug group-hover:text-[#F2BF4E] transition-colors">
+                      {activeFeatured.title[lang]}
+                    </h3>
+                    <p className="text-sm text-slate-300 line-clamp-2">
+                      {activeFeatured.summary[lang]}
+                    </p>
+
+                    {/* Carousel Dots */}
+                    <div
+                      className="flex items-center gap-2 pt-2"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {featuredList.map((f, i) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setFeaturedIdx(i)}
+                          aria-label={`Featured ${i + 1}`}
+                          className="h-1.5 rounded-full transition-all cursor-pointer"
+                          style={{
+                            width: i === featuredIdx ? '28px' : '10px',
+                            backgroundColor:
+                              i === featuredIdx ? '#F2BF4E' : 'rgba(255,255,255,0.3)',
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Right: Tabbed Editorial Article Feed */}
-          <div className="lg:col-span-6">
-            <Card variant="default" padding={5} width="100%">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeTab}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}
-                  className="divide-y"
-                  style={{ borderColor: 'var(--color-border)' }}
+              {/* Right: Category Filter + Article Feed */}
+              <div className="lg:col-span-6 flex flex-col gap-3">
+                <div
+                  className="inline-flex flex-nowrap items-center gap-1 p-1 rounded-xl self-start overflow-x-auto max-w-full"
+                  style={{
+                    backgroundColor: 'var(--color-background-card)',
+                    border: '1px solid var(--color-border)',
+                  }}
                 >
-                  {filteredList.map((article) => (
-                    <button
-                      key={article.id}
-                      type="button"
-                      onClick={() => setReadingArticle(article)}
-                      className="group w-full py-4 first:pt-1 last:pb-1 text-left flex items-center justify-between gap-4 cursor-pointer"
-                    >
-                      <div className="min-w-0 space-y-1.5">
-                        <div className="flex items-center gap-2.5 flex-wrap">
-                          <Badge
-                            variant={CATEGORY_BADGE_VARIANT[article.category]}
-                            label={CATEGORY_LABELS[article.category][lang]}
+                  {(Object.keys(CATEGORY_LABELS) as FilterTab[]).map((tab) => {
+                    const selected = activeTab === tab;
+                    return (
+                      <button
+                        key={tab}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        onClick={() => setActiveTab(tab)}
+                        className="relative px-3.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                        style={{
+                          color: selected
+                            ? 'var(--color-on-accent)'
+                            : 'var(--color-text-secondary)',
+                        }}
+                      >
+                        {selected && (
+                          <motion.span
+                            layoutId="pk-chronicles-cat-tab"
+                            transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                            className="absolute inset-0 rounded-lg"
+                            style={{ backgroundColor: 'var(--color-accent)' }}
                           />
-                          <span
-                            className="text-xs font-mono"
-                            style={{ color: 'var(--color-text-secondary)' }}
-                          >
-                            {article.date}
-                          </span>
-                        </div>
-                        <div
-                          className="font-semibold text-sm sm:text-base truncate group-hover:underline"
-                          style={{ color: 'var(--color-text-primary)' }}
-                        >
-                          {article.title[lang]}
-                        </div>
-                        <p
-                          className="text-xs line-clamp-1"
-                          style={{ color: 'var(--color-text-secondary)' }}
-                        >
-                          {article.summary[lang]}
-                        </p>
-                      </div>
+                        )}
+                        <span className="relative z-10">{CATEGORY_LABELS[tab][lang]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-                      <ArrowRight
-                        className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-1"
-                        style={{ color: 'var(--color-icon-accent)' }}
-                      />
-                    </button>
-                  ))}
-                </motion.div>
-              </AnimatePresence>
-            </Card>
-          </div>
-        </div>
+                <Card variant="default" padding={5} width="100%">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeTab}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.2 }}
+                      className="divide-y"
+                      style={{ borderColor: 'var(--color-border)' }}
+                    >
+                      {filteredList.map((article) => (
+                        <button
+                          key={article.id}
+                          type="button"
+                          onClick={() => setReadingArticle(article)}
+                          className="group w-full py-4 first:pt-1 last:pb-1 text-left flex items-center justify-between gap-4 cursor-pointer"
+                        >
+                          <div className="min-w-0 space-y-1.5">
+                            <div className="flex items-center gap-2.5 flex-wrap">
+                              <Badge
+                                variant={CATEGORY_BADGE_VARIANT[article.category]}
+                                label={CATEGORY_LABELS[article.category][lang]}
+                              />
+                              <span
+                                className="text-xs font-mono"
+                                style={{ color: 'var(--color-text-secondary)' }}
+                              >
+                                {article.date}
+                              </span>
+                            </div>
+                            <div
+                              className="font-semibold text-sm sm:text-base truncate group-hover:underline"
+                              style={{ color: 'var(--color-text-primary)' }}
+                            >
+                              {article.title[lang]}
+                            </div>
+                            <p
+                              className="text-xs line-clamp-1"
+                              style={{ color: 'var(--color-text-secondary)' }}
+                            >
+                              {article.summary[lang]}
+                            </p>
+                          </div>
+
+                          <ArrowRight
+                            className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-1"
+                            style={{ color: 'var(--color-icon-accent)' }}
+                          />
+                        </button>
+                      ))}
+                    </motion.div>
+                  </AnimatePresence>
+                </Card>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Chronicle Article Reader Modal */}
