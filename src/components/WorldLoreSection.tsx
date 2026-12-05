@@ -48,7 +48,7 @@ export function WorldLoreSection() {
               {
                 id: 'chapters' as const,
                 icon: Compass,
-                label: lang === 'vi' ? 'Chiến Dịch (Ch.0 – Ch.3)' : 'Campaign Chapters',
+                label: lang === 'vi' ? 'Chiến Dịch (Ch.0 – Ch.4)' : 'Campaign (Ch.0 – Ch.4)',
               },
               {
                 id: 'codex' as const,
@@ -127,8 +127,8 @@ export function WorldLoreSection() {
                 </div>
               </div>
 
-              {/* 4 Interactive Chapter Timeline Nodes */}
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {/* 5 Interactive Chapter Timeline Nodes */}
+              <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
                 {STORY_CHAPTERS.map((ch, idx) => {
                   const selected = idx === chapterIdx;
                   return (

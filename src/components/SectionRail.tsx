@@ -10,14 +10,14 @@ export interface SectionNode {
 
 /**
  * Logical player-first journey:
- * 01 Home -> 02 Combat & Arena -> 03 6 Classes -> 04 World & Lore -> 05 Chronicles -> 06 Media & FAQ
+ * 01 Home -> 02 Combat & Arena -> 03 Units & Classes -> 04 World & Lore -> 05 Events & News -> 06 Media & FAQ
  */
 export const SECTION_NODES: SectionNode[] = [
   { id: 'top', num: '01', label: { en: 'Home', vi: 'Trang Chủ' } },
   { id: 'combat', num: '02', label: { en: 'Gameplay', vi: 'Lối Chơi' } },
-  { id: 'classes', num: '03', label: { en: 'Classes', vi: '6 Hệ Tướng' } },
+  { id: 'classes', num: '03', label: { en: 'Roster', vi: 'Tướng & Hệ' } },
   { id: 'world', num: '04', label: { en: 'World & Lore', vi: 'Thế Giới' } },
-  { id: 'chronicles', num: '05', label: { en: 'News', vi: 'Tin Tức' } },
+  { id: 'chronicles', num: '05', label: { en: 'Events & News', vi: 'Sự Kiện & Tin' } },
   { id: 'media-faq', num: '06', label: { en: 'Start & FAQ', vi: 'Tải & FAQ' } },
 ];
 

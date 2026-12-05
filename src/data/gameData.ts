@@ -5,353 +5,367 @@ export interface LocalizedText {
   vi: string;
 }
 
-export interface UnitClassData {
+export interface SkillSummary {
+  name: string;
+  description: LocalizedText;
+}
+
+export interface ClassKitData {
+  classId: number;
+  className: LocalizedText;
+  frame: string;
+  moveSkill: SkillSummary;
+  classSkill: SkillSummary;
+}
+
+export interface UnitRosterItem {
+  uId: number;
   id: string;
   name: LocalizedText;
   role: LocalizedText;
+  shortTag: LocalizedText;
+  summary: LocalizedText;
   sprite: string;
-  frame: string;
   accentColor: string;
   starter: boolean;
-  stats: {
-    hp: string;
-    speed: string;
-    sp: string;
-  };
+  unlockHint?: LocalizedText;
   passive: {
     name: string;
     description: LocalizedText;
   };
-  moveSkill: {
-    name: string;
-    description: LocalizedText;
-    /** Coordinates relative to center (2,2) on a 5x5 mini grid */
-    cells: [number, number][];
-  };
-  classSkill: {
-    name: string;
-    spCost: number;
-    type: 'Instant' | 'Half-Instant';
-    icon: string;
-    description: LocalizedText;
-  };
-  weapons: {
-    name: string;
-    skill: string;
-    bonus: string;
-    icon: string;
-  }[];
-  /** Example attack cells relative to center (2,2) on a 5x5 mini grid */
-  attackCells: [number, number][];
+  kits: ClassKitData[];
 }
 
-export const UNIT_CLASSES: UnitClassData[] = [
+export const CLASS_META: Record<
+  number,
   {
-    id: 'assassin',
+    name: LocalizedText;
+    frame: string;
+    moveSkill: SkillSummary;
+    classSkill: SkillSummary;
+  }
+> = {
+  1: {
     name: { en: 'Assassin', vi: 'Sát Thủ (Assassin)' },
-    role: { en: 'High-Speed Burst Striker', vi: 'Sát thương dồn tốc độ cao' },
-    sprite: '/assets/units/assassin.png',
     frame: '/assets/frames/AssassinFrame.png',
-    accentColor: '#A855F7',
-    starter: true,
-    stats: { hp: '1 / 3', speed: '130 / 140', sp: '2 / 3' },
-    passive: {
-      name: 'Ambush',
-      description: {
-        en: 'Attacking a cell directly below the Assassin triggers Critical Hit (x2 damage) for that instant.',
-        vi: 'Tấn công mục tiêu ở ô phía dưới Sát Thủ sẽ kích hoạt Đòn Chí Mạng (x2 sát thương) trong Instant đó.',
-      },
-    },
     moveSkill: {
       name: 'Sneaky Steps',
       description: {
-        en: 'L-shaped jumps like a chess knight (up to 8 target cells).',
-        vi: 'Nhảy hình chữ L như quân Mã cờ vua (tối đa 8 ô đích).',
+        en: 'Leaps across the board in knight-like L-shaped bounds to flank behind enemy lines.',
+        vi: 'Nhảy hình chữ L như quân Mã cờ vua để vượt tuyến và áp sát mục tiêu.',
       },
-      cells: [
-        [0, 1], [0, 3], [1, 0], [1, 4],
-        [3, 0], [3, 4], [4, 1], [4, 3],
-      ],
     },
     classSkill: {
-      name: 'Limit Break',
-      spCost: 1,
-      type: 'Instant',
-      icon: '/assets/skills/Adrenaline.png',
+      name: 'Limit Break!',
       description: {
-        en: 'Self-empowerment granting +15 Speed and +1 Attack Multiplier for 1 instant.',
-        vi: 'Tự cường hóa bản thân: +15 Tốc độ và +1 hệ số sát thương trong 1 Instant.',
+        en: 'Instantly refreshes movement within the same Instant for double-leap flanks.',
+        vi: 'Lập tức làm mới lượt di chuyển trong cùng Instant để tung chuỗi áp sát bất ngờ.',
       },
     },
-    weapons: [
-      { name: 'Dagger', skill: 'Dagger Thrust', bonus: 'Starter', icon: '/assets/skills/Dagger.png' },
-      { name: 'Sharp Dagger', skill: 'Dagger Thrust', bonus: '+5 Speed', icon: '/assets/skills/Dagger.png' },
-    ],
-    attackCells: [
-      [1, 2], [3, 2], [2, 1], [2, 3],
-    ],
   },
-  {
-    id: 'tank',
-    name: { en: 'Tank (Paladin)', vi: 'Đỡ Đòn (Paladin)' },
-    role: { en: 'Frontline Protector', vi: 'Lá chắn tuyến đầu' },
-    sprite: '/assets/units/paladin.png',
+  2: {
+    name: { en: 'Tank (Paladin)', vi: 'Đỡ Đòn (Tank)' },
     frame: '/assets/frames/TankFrame.png',
-    accentColor: '#3B82F6',
-    starter: true,
-    stats: { hp: '3 / 5', speed: '100 / 110', sp: '2 / 4' },
-    passive: {
-      name: 'The Guardian',
-      description: {
-        en: 'If commanded during an instant, gains Iron Body: caps the next hit taken to 1 damage.',
-        vi: 'Khi được ra lệnh trong Instant, nhận Iron Body: chặn sát thương đòn đánh tiếp theo xuống tối đa 1 HP.',
-      },
-    },
     moveSkill: {
       name: 'Tanky Movement',
       description: {
-        en: 'Moves up to 2 cells left/right or 1 cell up/down.',
-        vi: 'Di chuyển tối đa 2 ô trái/phải hoặc 1 ô lên/xuống.',
+        en: 'Advances steadily along horizontal and vertical lanes to anchor the frontline.',
+        vi: 'Di chuyển vững chắc theo trục ngang và dọc để giữ thế trận tuyến đầu.',
       },
-      cells: [
-        [2, 0], [2, 1], [2, 3], [2, 4],
-        [1, 2], [3, 2],
-      ],
     },
     classSkill: {
-      name: 'Guard',
-      spCost: 1,
-      type: 'Instant',
-      icon: '/assets/skills/Shield.png',
+      name: 'Guard!',
       description: {
-        en: 'Swaps positions with an adjacent ally and grants them 50% damage reduction for 2 instants.',
-        vi: 'Hoán đổi vị trí với đồng minh kế bên và giúp họ giảm 50% sát thương trong 2 Instant.',
+        en: 'Swaps positions with a nearby ally to shield them from incoming threats.',
+        vi: 'Hoán đổi vị trí với đồng minh kế bên để che chắn và rút đồng đội khỏi nguy hiểm.',
       },
     },
-    weapons: [
-      { name: 'Sword & Shield', skill: 'Defensive Slash', bonus: 'Starter', icon: '/assets/skills/Sword.png' },
-      { name: 'Kite Shield', skill: 'Defensive Slash', bonus: '+1 HP', icon: '/assets/skills/Shield.png' },
-    ],
-    attackCells: [
-      [1, 2], [3, 2], [2, 1], [2, 3],
-    ],
   },
-  {
-    id: 'warrior',
-    name: { en: 'Warrior (Viking)', vi: 'Chiến Binh (Viking)' },
-    role: { en: 'Combo Bruiser & Displacer', vi: 'Đấu sĩ tạo combo đẩy lùi' },
-    sprite: '/assets/units/viking.png',
+  3: {
+    name: { en: 'Warrior (Viking)', vi: 'Chiến Binh (Warrior)' },
     frame: '/assets/frames/FighterFrame.png',
-    accentColor: '#EF4444',
-    starter: true,
-    stats: { hp: '2 / 4', speed: '115 / 125', sp: '2 / 4' },
-    passive: {
-      name: 'Assault',
-      description: {
-        en: 'After using its movement skill, gains Momentum: x2 damage per stack (up to 3 stacks) for that instant.',
-        vi: 'Sau khi dùng kỹ năng di chuyển, tích Momentum: x2 sát thương mỗi tầng (tối đa 3 tầng) trong Instant đó.',
-      },
-    },
     moveSkill: {
       name: "Warrior's Movement",
       description: {
-        en: 'Steps into any of the 3 cells in the column immediately left or right.',
-        vi: 'Bước vào bất kỳ ô nào trong 3 ô thuộc cột liền kề bên trái hoặc bên phải.',
+        en: 'Strides decisively across adjacent side lanes to close in and pressure flanks.',
+        vi: 'Bước mạnh sang các ô cột liền kề hai bên để áp sát và gây sức ép liên tục.',
       },
-      cells: [
-        [1, 1], [2, 1], [3, 1],
-        [1, 3], [2, 3], [3, 3],
-      ],
     },
     classSkill: {
-      name: 'Push',
-      spCost: 1,
-      type: 'Instant',
-      icon: '/assets/skills/Axe.png',
+      name: 'Push!',
       description: {
-        en: 'Shoves an adjacent enemy unit back by 2 grid cells — setting up deadly team kill-zones.',
-        vi: 'Đẩy lùi kẻ địch kế bên ra xa 2 ô — mở góc bắn và tạo combo tiêu diệt cùng đồng đội.',
+        en: 'Shoves a nearby unit back to shatter enemy formations and open team combos.',
+        vi: 'Đẩy lùi đơn vị kế bên để phá đội hình đối thủ và mở góc combo cho đồng đội.',
       },
     },
-    weapons: [
-      { name: 'Axe', skill: 'Axe Swing', bonus: 'Starter', icon: '/assets/skills/Axe.png' },
-      { name: 'War Axe', skill: 'Axe Swing', bonus: '+1 HP', icon: '/assets/skills/Axe.png' },
-    ],
-    attackCells: [
-      [1, 1], [2, 1], [3, 1],
-      [1, 3], [2, 3], [3, 3],
-    ],
   },
-  {
-    id: 'archer',
+  4: {
     name: { en: 'Archer', vi: 'Xạ Thủ (Archer)' },
-    role: { en: 'Long-Range Marksman', vi: 'Sát thương tầm xa chính xác' },
-    sprite: '/assets/units/crossbowman.png',
     frame: '/assets/frames/ArcherFrame.png',
-    accentColor: '#F59E0B',
-    starter: true,
-    stats: { hp: '1 / 3', speed: '120 / 130', sp: '2 / 3' },
-    passive: {
-      name: 'Steady Aim',
-      description: {
-        en: 'Every resolved attack adds 1 charge. At 2 charges, converts into Piercing Shot (x2 damage on next hit).',
-        vi: 'Mỗi đòn tấn công tích 1 điểm. Đủ 2 điểm chuyển hóa thành Piercing Shot (x2 sát thương cho phát bắn kế tiếp).',
-      },
-    },
     moveSkill: {
       name: "Archer's Movement",
       description: {
-        en: 'Slides diagonally 1 or 2 cells away to kite and line up clean shots.',
-        vi: 'Di chuyển chéo 1 hoặc 2 ô để giữ khoảng cách và căn góc bắn.',
+        en: 'Glides along diagonal lines to kite pursuers and line up clean firing lanes.',
+        vi: 'Di chuyển theo đường chéo linh hoạt để giữ khoảng cách và căn góc bắn thoáng.',
       },
-      cells: [
-        [0, 0], [1, 1], [0, 4], [1, 3],
-        [3, 1], [4, 0], [3, 3], [4, 4],
-      ],
     },
     classSkill: {
       name: 'Focused Aim',
-      spCost: 2,
-      type: 'Instant',
-      icon: '/assets/skills/Aim.png',
       description: {
-        en: 'Extends attack and skill reach by +2 cells along primary axes for 5 instants.',
-        vi: 'Mở rộng tầm đánh và kỹ năng thêm +2 ô theo các trục chính trong 5 Instant.',
+        en: 'Sharpens sightlines to extend firing reach further across the battlefield.',
+        vi: 'Tập trung ngắm bắn để mở rộng tầm ảnh hưởng xa hơn trên toàn bàn cờ.',
       },
     },
-    weapons: [
-      { name: 'CrossBow', skill: 'Accurate Shot', bonus: 'Starter', icon: '/assets/skills/Bow.png' },
-      { name: 'Compound Bow', skill: 'Accurate Shot', bonus: '+5 Speed', icon: '/assets/skills/Bow.png' },
-    ],
-    attackCells: [
-      [0, 2], [1, 2], [3, 2], [4, 2],
-      [2, 0], [2, 1], [2, 3], [2, 4],
-    ],
   },
-  {
-    id: 'physician',
+  5: {
     name: { en: 'Physician', vi: 'Y Sư (Physician)' },
-    role: { en: 'Tactical Healer & Timeline Manipulator', vi: 'Hồi máu & thao túng nhịp độ' },
-    sprite: '/assets/units/physician.png',
     frame: '/assets/frames/healerFrame.png',
-    accentColor: '#10B981',
-    starter: true,
-    stats: { hp: '1 / 3', speed: '110 / 120', sp: '3 / 5' },
-    passive: {
-      name: 'The Physician',
-      description: {
-        en: 'After a heal that restores HP, regains 1 SP (up to max) for sustained tempo control.',
-        vi: 'Sau mỗi lần hồi máu thành công, hồi lại 1 SP để duy trì nhịp hỗ trợ liên tục.',
-      },
-    },
     moveSkill: {
       name: "Physician's Movement",
       description: {
-        en: 'Moves up to 2 cells up/down or 1 cell left/right.',
-        vi: 'Di chuyển tối đa 2 ô lên/xuống hoặc 1 ô trái/phải.',
+        en: 'Repositions swiftly along vertical corridors to stay in reach of injured allies.',
+        vi: 'Cơ động theo trục dọc bàn cờ để luôn kịp thời hỗ trợ các đồng minh bị thương.',
       },
-      cells: [
-        [0, 2], [1, 2], [3, 2], [4, 2],
-        [2, 1], [2, 3],
-      ],
     },
     classSkill: {
-      name: 'Triage',
-      spCost: 3,
-      type: 'Half-Instant',
-      icon: '/assets/skills/Triage.png',
+      name: 'Triage!',
       description: {
-        en: 'Heals a targeted ally for 2 HP and bends timeline recovery so allies can re-engage faster.',
-        vi: 'Hồi 2 HP cho đồng minh mục tiêu và hỗ trợ nhịp hồi chiêu giúp đồng đội lập tức trở lại giao tranh.',
+        en: 'Takes on an ally’s wait time so that teammate becomes ready to act immediately.',
+        vi: 'Gánh thay thời gian chờ giúp đồng minh kế bên sẵn sàng hành động ngay lập tức.',
       },
     },
-    weapons: [
-      { name: 'Holy Book', skill: 'Heal! (1 HP)', bonus: 'Starter', icon: '/assets/skills/Book.png' },
-      { name: 'Sacred Tome', skill: 'Heal! (1 HP)', bonus: '+1 Max SP', icon: '/assets/skills/Book.png' },
-    ],
-    attackCells: [
-      [1, 2], [3, 2], [2, 1], [2, 3],
-    ],
   },
-  {
-    id: 'druid',
+  6: {
     name: { en: 'Druid', vi: 'Pháp Sư Rừng (Druid)' },
-    role: { en: 'Area Control & Displacement', vi: 'Khống chế vùng & kéo mục tiêu' },
-    sprite: '/assets/units/druid.png',
     frame: '/assets/frames/DruidFrame.png',
-    accentColor: '#22C55E',
-    starter: false,
-    stats: { hp: '3 / 4', speed: '120 / 130', sp: '2 / 3' },
-    passive: {
-      name: "Nature's Force",
-      description: {
-        en: 'After using Pull, the next weapon attack cleaves every non-allied cell in reach at once.',
-        vi: 'Sau khi dùng kỹ năng Pull, đòn tấn công vũ khí kế tiếp sẽ quét toàn bộ các ô địch trong tầm cùng lúc.',
-      },
-    },
     moveSkill: {
       name: "Druid's Movement",
       description: {
-        en: 'Steps into any of the 3 cells in the row immediately above or below.',
-        vi: 'Bước vào bất kỳ ô nào trong 3 ô thuộc hàng liền kề phía trên hoặc phía dưới.',
+        en: 'Shifts freely across upper and lower rows to control center lanes.',
+        vi: 'Di chuyển linh hoạt lên các hàng trên và dưới để kiểm soát khu vực trung tâm.',
       },
-      cells: [
-        [1, 1], [1, 2], [1, 3],
-        [3, 1], [3, 2], [3, 3],
-      ],
     },
     classSkill: {
-      name: 'Pull',
-      spCost: 1,
-      type: 'Half-Instant',
-      icon: '/assets/skills/Pull.png',
+      name: 'Pull!',
       description: {
-        en: 'Drags a targeted unit 2 cells toward the Druid, breaking enemy formations.',
-        vi: 'Kéo đơn vị mục tiêu lại gần Druid 2 ô, phá vỡ hoàn toàn đội hình đối phương.',
+        en: 'Yanks a distant unit toward the Druid to break formations and arm sweeping cleaves.',
+        vi: 'Kéo đơn vị từ xa lại gần để phá đội hình địch và kích hoạt đòn quét lan.',
       },
     },
-    weapons: [
-      { name: 'Staff of the Druid', skill: 'Thorns Attack!', bonus: 'Starter', icon: '/assets/skills/Wand.png' },
-      { name: 'Ancient Staff', skill: 'Thorns Attack!', bonus: '+1 HP', icon: '/assets/skills/Wand.png' },
-    ],
-    attackCells: [
-      [2, 0], [2, 1], [2, 3], [2, 4],
-    ],
   },
-];
+};
 
-export const TRINKETS = [
-  {
-    name: 'Far Sight',
-    items: 'Monocle / Jeweled Monocle',
-    sp: '0 SP',
-    icon: '/assets/skills/Monocle.png',
-    effect: {
-      en: 'Extends weapon & class-skill reach +1 cell horizontally for 10 Instants.',
-      vi: 'Mở rộng tầm vũ khí & kỹ năng thêm +1 ô theo chiều ngang trong 10 Instant.',
+export interface UnitVisualMeta {
+  uId: number;
+  id: string;
+  name: LocalizedText;
+  role: LocalizedText;
+  shortTag: LocalizedText;
+  summary: LocalizedText;
+  sprite: string;
+  accentColor: string;
+  starter: boolean;
+  classIds: number[];
+  unlockHint?: LocalizedText;
+  passive: {
+    name: string;
+    description: LocalizedText;
+  };
+}
+
+export const UNIT_VISUAL_META: Record<number, UnitVisualMeta> = {
+  1: {
+    uId: 1,
+    id: 'assassin',
+    name: { en: 'Assassin', vi: 'Sát Thủ (Assassin)' },
+    role: { en: 'High-Speed Burst Striker', vi: 'Sát thương dồn tốc độ cao' },
+    shortTag: { en: 'Burst', vi: 'Sát thủ' },
+    summary: {
+      en: 'An agile flanker who leaps across the battlefield in L-shaped bounds to slip behind defenses and strike exposed targets.',
+      vi: 'Tướng cơ động chuyên nhảy chữ L vượt tuyến, luồn ra sau đội hình địch để kết liễu mục tiêu yếu máu.',
+    },
+    sprite: '/assets/units/assassin.png',
+    accentColor: '#A855F7',
+    starter: true,
+    classIds: [1],
+    passive: {
+      name: 'Ambush',
+      description: {
+        en: 'Triggers a devastating Critical Hit whenever attacking an enemy directly below.',
+        vi: 'Kích hoạt Đòn Chí Mạng khi tấn công kẻ địch nằm ở ô ngay phía dưới.',
+      },
     },
   },
-  {
-    name: 'Sharp Sight',
-    items: 'Spyglass / Brass Spyglass',
-    sp: '1 SP',
-    icon: '/assets/skills/Spyglass.png',
-    effect: {
-      en: 'Extends weapon & class-skill reach +1 cell vertically for 10 Instants.',
-      vi: 'Mở rộng tầm vũ khí & kỹ năng thêm +1 ô theo chiều dọc trong 10 Instant.',
+  2: {
+    uId: 2,
+    id: 'tank',
+    name: { en: 'Tank (Paladin)', vi: 'Đỡ Đòn (Paladin)' },
+    role: { en: 'Frontline Protector', vi: 'Lá chắn tuyến đầu' },
+    shortTag: { en: 'Frontline', vi: 'Tuyến đầu' },
+    summary: {
+      en: 'The stalwart anchor of your squad, built to absorb heavy bursts and swap positions with vulnerable allies in danger.',
+      vi: 'Lá chắn vững chắc giữ nhịp tuyến đầu, chống chịu sát thương lớn và hoán đổi vị trí để bảo vệ đồng đội.',
+    },
+    sprite: '/assets/units/paladin.png',
+    accentColor: '#3B82F6',
+    starter: true,
+    classIds: [2],
+    passive: {
+      name: 'The Guardian',
+      description: {
+        en: 'Gains Iron Body when commanded, sharply limiting incoming damage on the next hit.',
+        vi: 'Nhận trạng thái Iron Body mỗi khi ra lệnh, chặn đứng sát thương từ đòn đánh kế tiếp.',
+      },
     },
   },
-  {
-    name: 'Turbo',
-    items: 'Strong Boots / Iron Boots',
-    sp: '0 SP',
-    icon: '/assets/skills/LongBoots.png',
-    effect: {
-      en: 'Extends movement skill reach +1 cell on both axes for 10 Instants.',
-      vi: 'Mở rộng phạm vi di chuyển thêm +1 ô theo cả 2 trục trong 10 Instant.',
+  3: {
+    uId: 3,
+    id: 'warrior',
+    name: { en: 'Warrior (Viking)', vi: 'Chiến Binh (Viking)' },
+    role: { en: 'Combo Bruiser & Displacer', vi: 'Đấu sĩ tạo combo đẩy lùi' },
+    shortTag: { en: 'Bruiser', vi: 'Đấu sĩ' },
+    summary: {
+      en: 'A relentless frontline fighter who builds momentum on the move and shoves foes straight into allied kill zones.',
+      vi: 'Chiến binh tuyến giữa dũng mãnh, tích lực sau mỗi bước tiến và đẩy kẻ địch vào vùng dứt điểm của cả đội.',
+    },
+    sprite: '/assets/units/viking.png',
+    accentColor: '#EF4444',
+    starter: true,
+    classIds: [3],
+    passive: {
+      name: 'Assault',
+      description: {
+        en: 'Builds Momentum after moving to amplify axe strikes in the same Instant.',
+        vi: 'Tích tụ Momentum sau khi di chuyển để khuếch đại sức mạnh đòn bổ rìu ngay trong nhịp đó.',
+      },
     },
   },
-];
+  4: {
+    uId: 4,
+    id: 'archer',
+    name: { en: 'Archer', vi: 'Xạ Thủ (Archer)' },
+    role: { en: 'Long-Range Marksman', vi: 'Sát thương tầm xa chính xác' },
+    shortTag: { en: 'Marksman', vi: 'Tầm xa' },
+    summary: {
+      en: 'A sharp-eyed marksman who glides diagonally to hold distance, punishing enemies from afar with escalating precision.',
+      vi: 'Xạ thủ di chuyển chéo linh hoạt để giữ khoảng cách an toàn, cấu rỉa và tung phát bắn xuyên phá từ tầm xa.',
+    },
+    sprite: '/assets/units/crossbowman.png',
+    accentColor: '#F59E0B',
+    starter: true,
+    classIds: [4],
+    passive: {
+      name: 'Steady Aim',
+      description: {
+        en: 'Charges up with consecutive shots before unleashing a high-impact Piercing Shot.',
+        vi: 'Tích điểm qua mỗi phát bắn để tung ra đòn Piercing Shot gây sát thương đột biến.',
+      },
+    },
+  },
+  5: {
+    uId: 5,
+    id: 'physician',
+    name: { en: 'Physician', vi: 'Y Sư (Physician)' },
+    role: { en: 'Tactical Healer & Tempo Control', vi: 'Hồi máu & điều phối nhịp độ' },
+    shortTag: { en: 'Support', vi: 'Hỗ trợ' },
+    summary: {
+      en: 'The tactical lifeline of the squad, sustaining allies across a wide support zone and accelerating teammates into immediate action.',
+      vi: 'Điểm tựa hồi phục trên diện rộng, giữ sinh lực cho đồng đội và đẩy nhanh lượt hành động để lật ngược thế cờ.',
+    },
+    sprite: '/assets/units/physician.png',
+    accentColor: '#10B981',
+    starter: true,
+    classIds: [5],
+    passive: {
+      name: 'The Physician',
+      description: {
+        en: 'Recovers energy after every successful heal to keep tempo and sustain flowing.',
+        vi: 'Hồi phục năng lượng sau mỗi lần chữa trị thành công để duy trì nhịp hỗ trợ liên tục.',
+      },
+    },
+  },
+  6: {
+    uId: 6,
+    id: 'druid',
+    name: { en: 'Druid', vi: 'Pháp Sư Rừng (Druid)' },
+    role: { en: 'Area Control & Displacement', vi: 'Khống chế vùng & kéo mục tiêu' },
+    shortTag: { en: 'Control', vi: 'Khống chế' },
+    summary: {
+      en: 'A battlefield disruptor who yanks enemies out of formation and sweeps multiple foes at once with nature magic.',
+      vi: 'Bậc thầy phá đội hình đối thủ bằng kỹ năng kéo mục tiêu từ xa và quét sạch nhiều kẻ địch trong một đòn.',
+    },
+    sprite: '/assets/units/druid.png',
+    accentColor: '#22C55E',
+    starter: false,
+    classIds: [6],
+    unlockHint: {
+      en: 'Gacha / Win 10 Matches',
+      vi: 'Gacha / Thắng 10 Trận',
+    },
+    passive: {
+      name: "Nature's Force",
+      description: {
+        en: 'Empowers the next staff strike after Pull! to cleave every enemy cell in reach.',
+        vi: 'Cường hóa đòn đánh trượng sau khi dùng Pull! để quét toàn bộ kẻ địch trong tầm cùng lúc.',
+      },
+    },
+  },
+  7: {
+    uId: 7,
+    id: 'slayer',
+    name: { en: 'Slayer', vi: 'Cuồng Chiến (Slayer)' },
+    role: {
+      en: 'Dual-Class Berserker (Warrior / Tank)',
+      vi: 'Cuồng Chiến Đa Hệ (Warrior / Tank)',
+    },
+    shortTag: { en: 'Dual-Class', vi: 'Đa hệ' },
+    summary: {
+      en: 'The first Dual-Class unit in Pactkeeper, switching seamlessly between Warrior and Tank styles while growing deadlier every time he is struck.',
+      vi: 'Vị tướng Đa Hệ đầu tiên của Pactkeeper, linh hoạt giữa lối đánh Warrior và Tank, càng chịu đòn càng hồi phục và bùng nổ sức mạnh.',
+    },
+    sprite: '/assets/units/slayer.png',
+    accentColor: '#F43F5E',
+    starter: false,
+    classIds: [3, 2],
+    unlockHint: {
+      en: 'Rate-Up Banner · Gacha',
+      vi: 'Banner Rate-Up · Gacha',
+    },
+    passive: {
+      name: 'The Berserker',
+      description: {
+        en: 'Taking damage triggers Hot Blooded lifesteal with overheal growth and builds Anger toward unstoppable Fury.',
+        vi: 'Chịu sát thương sẽ kích hoạt Hot Blooded hút máu vượt ngưỡng và tích Anger để tiến vào trạng thái Fury hủy diệt.',
+      },
+    },
+  },
+};
+
+export const ROSTER_UNITS: UnitRosterItem[] = Object.values(UNIT_VISUAL_META)
+  .sort((a, b) => a.uId - b.uId)
+  .map((meta) => ({
+    uId: meta.uId,
+    id: meta.id,
+    name: meta.name,
+    role: meta.role,
+    shortTag: meta.shortTag,
+    summary: meta.summary,
+    sprite: meta.sprite,
+    accentColor: meta.accentColor,
+    starter: meta.starter,
+    unlockHint: meta.unlockHint,
+    passive: meta.passive,
+    kits: meta.classIds.map((classId) => {
+      const kit = CLASS_META[classId] ?? CLASS_META[3];
+      return {
+        classId,
+        className: kit.name,
+        frame: kit.frame,
+        moveSkill: kit.moveSkill,
+        classSkill: kit.classSkill,
+      };
+    }),
+  }));
 
 export const RANK_TIERS = [
   { name: 'Beginner', lp: '0 – 99 LP', color: '#94A3B8', badge: 'I' },
@@ -373,6 +387,14 @@ export const HERO_SLIDES = [
     },
   },
   {
+    src: '/assets/banners/slayer_promo.png',
+    tag: 'RATE-UP EVENT',
+    caption: {
+      en: 'Slay em all! — Limited Rate-Up Banner for Slayer',
+      vi: 'Slay em all! — Sự Kiện Triệu Hồi Rate-Up Tướng Slayer',
+    },
+  },
+  {
     src: '/assets/story/bg_c0_pactkeeper_awaken.png',
     tag: 'CHAPTER 0',
     caption: {
@@ -384,8 +406,8 @@ export const HERO_SLIDES = [
     src: '/assets/story/bg_c0_heavenly_eye.png',
     tag: 'TIME SIGHT',
     caption: {
-      en: 'The Heavenly Eye — Read Every 0.3s Instant',
-      vi: 'Thiên Nhãn — Nhìn Thấu Từng Nhịp 0.3s Instant',
+      en: 'The Heavenly Eye — Freeze Time at Every Paused Instant',
+      vi: 'Thiên Nhãn — Đóng Băng Thời Gian Ở Từng Paused Instant',
     },
   },
   {
@@ -397,19 +419,19 @@ export const HERO_SLIDES = [
     },
   },
   {
-    src: '/assets/story/bg_c0_ambush.png',
-    tag: 'CHAPTER 2',
-    caption: {
-      en: 'Ambush in the Mire — Master Reach & Combos',
-      vi: 'Phục Kích Đầm Lầy — Làm Chủ Tầm Đánh & Combo',
-    },
-  },
-  {
     src: '/assets/showcase/chapter3.png',
     tag: 'CHAPTER 3',
     caption: {
-      en: "The Forest Pact — Unifier's Final Trial",
-      vi: 'Giao Ước Rừng Sâu — Thử Thách Cuối Cùng',
+      en: "The Forest Pact — Unifier's Trial",
+      vi: 'Giao Ước Rừng Sâu — Thử Thách Thống Nhất',
+    },
+  },
+  {
+    src: '/assets/showcase/chapter4.png',
+    tag: 'CHAPTER 4',
+    caption: {
+      en: 'Throne of the Eclipse — Face the Slayer Sovereign',
+      vi: 'Ngai Vàng Nhật Thực — Đối Đầu Boss Slayer Sovereign',
     },
   },
 ];
@@ -417,42 +439,57 @@ export const HERO_SLIDES = [
 export const STORY_CHAPTERS = [
   {
     id: 'c0',
+    chapterId: 0,
     tag: 'Chapter 0',
-    title: { en: 'Awakening of Time Sight', vi: 'Thức Tỉnh Thời Nhãn (Time Sight)' },
+    title: { en: 'The Covenant of Time', vi: 'Giao Ước Thời Gian' },
     image: '/assets/story/bg_c0_pactkeeper_awaken.png',
     summary: {
-      en: 'Amid the endless war of the Divine Eye Realm, orphan Varek forges a sacred pact with the Gods and awakens Time Sight — seeing the flow of battle in 0.3s Instants.',
-      vi: 'Giữa chiến tranh triền miên của Divine Eye Realm, chàng mồ côi Varek lập giao ước với Thần linh và thức tỉnh Time Sight — nhìn thấu nhịp độ trận chiến theo từng Instant 0.3 giây.',
+      en: 'Amid the endless war of the Divine Eye Realm, orphan Varek forges a sacred pact with the Gods and awakens Time Sight — freezing battle at every Paused Instant to command his squad with precision.',
+      vi: 'Giữa chiến tranh triền miên của Divine Eye Realm, chàng mồ côi Varek lập giao ước với Thần linh và thức tỉnh Time Sight — đóng băng chiến trường tại mỗi Paused Instant để điều binh chuẩn xác.',
     },
   },
   {
     id: 'c1',
+    chapterId: 1,
     tag: 'Chapter 1',
-    title: { en: "Reinhardt's Tactical Crucible", vi: 'Lò Luyện Chiến Thuật của Reinhardt' },
+    title: { en: 'The Iron Wall', vi: 'Bức Tường Sắt' },
     image: '/assets/story/bg_c0_reinhardt_briefing.png',
     summary: {
-      en: 'Commander Reinhardt drills Varek in frontline Guard swaps, diagonal Archer calibration, and 3-unit Focus Fire kill zones.',
-      vi: 'Chỉ huy Reinhardt huấn luyện Varek kỹ thuật hoán đổi Guard tuyến đầu, căn góc bắn chéo của Archer và combo 3 tướng dồn sát thương.',
+      en: 'Commander Reinhardt drills Varek in frontline Guard! swaps, diagonal Archer calibration, and multi-unit Focus Fire kill zones.',
+      vi: 'Chỉ huy Reinhardt huấn luyện Varek kỹ thuật hoán đổi Guard! tuyến đầu, căn góc bắn chéo của Archer và combo nhiều tướng dồn sát thương.',
     },
   },
   {
     id: 'c2',
+    chapterId: 2,
     tag: 'Chapter 2',
     title: { en: 'Long Reach in the Mire', vi: 'Tầm Đánh Vượt Đầm Lầy' },
     image: '/assets/story/bg_c0_ambush.png',
     summary: {
-      en: 'Master Half-Instant Physician Triage and 0-SP Trinkets (Far Sight & Turbo) to out-range heavily armored sentinels.',
-      vi: 'Làm chủ kỹ năng Half-Instant Triage của Y Sư và bộ Trinket 0 SP (Far Sight & Turbo) để vượt tầm các pháo đài giáp nặng.',
+      en: 'Master Physician’s Half-Instant Triage! step-transfer and reach-boosting Trinkets to out-range heavily armored sentinels.',
+      vi: 'Làm chủ kỹ năng Half-Instant Triage! của Y Sư cùng các trang bị Trinket mở rộng tầm đánh để vượt qua tuyến phòng thủ giáp nặng.',
     },
   },
   {
     id: 'c3',
+    chapterId: 3,
     tag: 'Chapter 3',
-    title: { en: "The Forest Pact & Unifier's Trial", vi: 'Giao Ước Rừng Sâu & Thử Thách Thống Nhất' },
-    image: '/assets/story/bg_c0_heavenly_eye.png',
+    title: { en: 'The Forest Pact', vi: 'Giao Ước Rừng Sâu' },
+    image: '/assets/showcase/chapter3.png',
     summary: {
-      en: "Unleash the Druid's Pull + Nature's Force cleave and execute a 4-HP single-instant combo against the Corrupt Tactician to claim your place in Ranked PvP.",
-      vi: 'Giải phóng combo Pull + đánh lan của Druid và thực hiện pha dứt điểm 4 HP trong 1 Instant hạ gục Corrupt Tactician để bước vào đấu trường Ranked PvP.',
+      en: "Unleash the Druid's Pull! + Nature's Force cleave and execute a single-instant lethal combo against the Corrupt Tactician.",
+      vi: 'Giải phóng combo Pull! + đánh lan Nature’s Force của Druid và thực hiện pha dứt điểm trong 1 Instant hạ gục Corrupt Tactician.',
+    },
+  },
+  {
+    id: 'c4',
+    chapterId: 4,
+    tag: 'Chapter 4',
+    title: { en: 'Throne of the Eclipse', vi: 'Ngai Vàng Nhật Thực' },
+    image: '/assets/showcase/chapter4.png',
+    summary: {
+      en: 'Confront the Slayer Sovereign flanked by his Royal Guard Paladin and Shadow Flanker Assassin. Counter his Hot Blooded lifesteal with Push! and ranged kiting before Anger ignites unstoppable Fury!',
+      vi: 'Đối đầu boss Slayer Sovereign cùng Hộ Vệ Paladin và Sát Thủ cánh. Khắc chế nội tại The Berserker bằng Push! và thả diều tầm xa trước khi Anger kích hoạt trạng thái Fury hủy diệt!',
     },
   },
 ];

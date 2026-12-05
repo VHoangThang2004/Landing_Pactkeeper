@@ -15,37 +15,90 @@ export interface ChronicleArticle {
 
 export const CHRONICLES: ChronicleArticle[] = [
   {
-    id: 'demo-0901',
-    category: 'patch',
-    date: '2026-11-18',
+    id: 'slayer-rate-up-event',
+    category: 'event',
+    date: '2026-11-29',
     featured: true,
-    image: '/assets/showcase/Background_Image_MainMenu.png',
+    image: '/assets/banners/slayer_promo.png',
     title: {
-      en: 'Demo 0.901 Windows PC Build Now Available (~128 MB)',
-      vi: 'Ra Mắt Bản Cài Đặt Windows PC Demo 0.901 (~128 MB)',
+      en: 'Limited Banner "Slay em all!" — Rate-Up for Dual-Class Slayer',
+      vi: 'Sự Kiện Banner "Slay em all!" — Tăng Tỷ Lệ Triệu Hồi Slayer Đa Hệ',
     },
     summary: {
-      en: 'Lightweight Unity 6 client with complete 6-class combat, Chapter 0–3 story campaign, and headless dedicated PvP servers.',
-      vi: 'Client Unity 6 siêu nhẹ tích hợp đầy đủ 6 hệ tướng, chiến dịch Chương 0–3 và máy chủ PvP độc lập chống gian lận.',
+      en: 'Summon the new Dual-Class berserker Slayer (Warrior & Tank variants) with 3.92% total rate-up and an 80-pull pity guarantee.',
+      vi: 'Triệu hồi tướng Cuồng Chiến đa hệ Slayer (biến thể Warrior & Tank) với tổng tỷ lệ Rate-Up 3.92% và mốc bảo hiểm 80 lượt quay.',
     },
     body: {
       en: [
-        'Demo 0.901 packages the full Pactkeeper experience into a compact 127.73 MB Windows PC build — well under our 150 MB install-size goal.',
-        'All 6 core classes (Assassin, Paladin Tank, Viking Warrior, Archer, Physician, Druid), 12 swappable weapons, and 8 reach-modifying trinkets are live with server-side passive hooks.',
-        'Simply extract Demo 0.901.zip, launch PACTKEEPER.exe, and sign in with Google OAuth 2.0 to start Chapter 0.',
+        'Slayer joins the Pactkeeper roster as our first Dual-Class unit, capable of fielding either Warrior or Tank class kits while carrying the unique server-hooked passive: The Berserker.',
+        'Whenever Slayer takes damage, he gains 1-Instant Hot Blooded (lifesteal equal to damage dealt, permanently raising Max HP on overheal) and stacks Anger — converting 2 Anger stacks into permanent ×2 Fury.',
+        'The limited-time "Slay em all!" banner boosts both Slayer (Warrior) and Slayer (Tank) drop rates to 1.96% each (3.92% combined), with 160 Gems per Single Pull, 1,500 Gems per 10-Pull, and an 80-pull pity threshold.',
       ],
       vi: [
-        'Bản Demo 0.901 đóng gói trọn vẹn trải nghiệm Pactkeeper chỉ trong 127.73 MB cho Windows PC — tối ưu gọn nhẹ dưới mục tiêu 150 MB.',
-        'Toàn bộ 6 hệ tướng cốt lõi (Assassin, Paladin Tank, Viking Warrior, Archer, Physician, Druid), 12 vũ khí và 8 trinket đều chạy nội tại trực tiếp trên server.',
-        'Chỉ cần giải nén Demo 0.901.zip, mở PACTKEEPER.exe và đăng nhập Google OAuth 2.0 để bắt đầu Chương 0.',
+        'Slayer gia nhập đội hình Pactkeeper với tư cách vị tướng Đa Hệ đầu tiên, có thể sử dụng bộ kỹ năng của cả Warrior hoặc Tank kết hợp nội tại độc quyền The Berserker.',
+        'Mỗi khi chịu sát thương, Slayer kích hoạt Hot Blooded trong 1 Instant (hút máu bằng sát thương gây ra — hồi quá giới hạn sẽ tăng vĩnh viễn Max HP) và tích Anger — đủ 2 tầng chuyển hóa thành Fury ×2 sát thương vĩnh viễn.',
+        'Banner giới hạn "Slay em all!" tăng tỷ lệ rơi cho cả Slayer (Warrior) và Slayer (Tank) lên 1.96% mỗi dạng (tổng 3.92%), chi phí 160 Gem/lượt đơn, 1.500 Gem/10 lượt và bảo hiểm ở mốc 80 lượt.',
+      ],
+    },
+  },
+  {
+    id: 'chapter-4-gacha-replay-update',
+    category: 'patch',
+    date: '2026-11-29',
+    featured: true,
+    image: '/assets/showcase/chapter4.png',
+    title: {
+      en: 'Major Update: Chapter 4 Boss, Revamped Gacha UI, Replay & Auto-Update',
+      vi: 'Cập Nhật Lớn: Chương 4 Boss Slayer, Giao Diện Gacha Mới, Replay & Tự Kiểm Tra Phiên Bản',
+    },
+    summary: {
+      en: 'Challenge the Slayer Sovereign in Chapter 4: Throne of the Eclipse, preview Gacha pools in-client, review battle stats & replays, and chat with friends in real time.',
+      vi: 'Chinh phục boss Slayer Sovereign tại Chương 4: Ngai Vàng Nhật Thực, xem trước phần thưởng Gacha, xem lại Replay & thống kê sau trận, cùng tính năng Friend Chat real-time.',
+    },
+    body: {
+      en: [
+        'Chapter 4 (Throne of the Eclipse) is live! Face a multi-unit server AI squad led by the Slayer Sovereign boss flanked by a Royal Guard Paladin and Shadow Flanker Assassin.',
+        'The Gacha screen has been completely redesigned with in-game banner previews, pull animations, and live server drop-rate transparency.',
+        'New competitive quality-of-life upgrades include Match Replay support, detailed post-match battle & loadout stats, real-time Friend Chat, and automatic client version verification against /api/system/version.',
+      ],
+      vi: [
+        'Chiến dịch Chương 4 (Ngai Vàng Nhật Thực) đã mở! Đối đầu đội hình AI đa tướng do boss Slayer Sovereign dẫn đầu cùng Hộ Vệ Paladin và Sát Thủ cánh.',
+        'Giao diện Gacha được làm mới hoàn toàn với tính năng xem trước (Preview) phần thưởng, hiệu ứng mở rương mới và minh bạch tỷ lệ trực tiếp từ máy chủ.',
+        'Bổ sung loạt nâng cấp trải nghiệm thi đấu: xem lại Replay trận đấu, bảng thống kê sát thương & trang bị sau trận, Friend Chat real-time và tự động kiểm tra bản cập nhật mới qua /api/system/version.',
+      ],
+    },
+  },
+  {
+    id: 'story-campaign-guide',
+    category: 'dev',
+    date: '2026-11-25',
+    featured: true,
+    image: '/assets/story/bg_c0_reinhardt_briefing.png',
+    title: {
+      en: 'Dev Diary: Designing Time Sight, Paused-Instants & Chapter 0–4',
+      vi: 'Nhật Ký Dev: Thiết Kế Time Sight, Paused-Instant & Chiến Dịch Chương 0–4',
+    },
+    summary: {
+      en: 'How every Story encounter runs on the real PvP combat server — teaching Guard! swaps, Limit Break! double leaps, Triage! step transfers, and anti-Slayer kiting.',
+      vi: 'Cách mọi màn cốt truyện vận hành trên chính combat server PvP — rèn luyện hoán đổi Guard!, nhảy đôi Limit Break!, chuyển Step Triage! và khắc chế Slayer.',
+    },
+    body: {
+      en: [
+        'Unlike scripted fake tutorials, every Pactkeeper story battle runs on the exact same server combat engine as Ranked PvP, with FIFO passive trigger queues and server-validated skill reach.',
+        'Commander Reinhardt guides you through real tactical puzzles from Chapter 0 to Chapter 4: refreshing movement with Limit Break!, swapping into Iron Body, pulling enemies into Druid cleaves, and kiting Slayer’s 1-Instant Hot Blooded.',
+        'Chapter 0 takes just 2–5 minutes and rewards 200 Gems upon completion.',
+      ],
+      vi: [
+        'Khác với các màn hướng dẫn giả lập, mọi trận cốt truyện của Pactkeeper đều chạy trên chính combat server của Ranked PvP với hàng đợi kích hoạt nội tại FIFO chuẩn xác.',
+        'Chỉ huy Reinhardt dẫn dắt bạn qua các bài toán chiến thuật thực thụ từ Chương 0 đến Chương 4: làm mới di chuyển bằng Limit Break!, hoán đổi Guard!, kéo địch vào tầm quét Druid và thả diều khắc chế Hot Blooded của Slayer.',
+        'Chương 0 chỉ mất 2–5 phút và tặng ngay 200 Gem khi hoàn thành.',
       ],
     },
   },
   {
     id: 'ranked-elo-ladder',
     category: 'event',
-    date: '2026-11-15',
-    featured: true,
+    date: '2026-11-18',
     image: '/assets/story/bg_c0_heavenly_eye.png',
     title: {
       en: 'Ranked 1v1 PvP Ladder: Climb 7 Tiers From Beginner to Union',
@@ -69,44 +122,17 @@ export const CHRONICLES: ChronicleArticle[] = [
     },
   },
   {
-    id: 'story-campaign-guide',
-    category: 'dev',
-    date: '2026-11-12',
-    featured: true,
-    image: '/assets/story/bg_c0_reinhardt_briefing.png',
-    title: {
-      en: 'Dev Diary: Inside the 0.3s Instant Timeline & Story Campaign',
-      vi: 'Nhật Ký Dev: Thiết Kế Dòng Thời Gian 0.3s Instant & Chiến Dịch Cốt Truyện',
-    },
-    summary: {
-      en: 'How Chapter 0–3 teaches real PvP combos — from Warrior Push kill-zones to Physician Triage and Druid Pull cleaves.',
-      vi: 'Cách chiến dịch Chương 0–3 hướng dẫn combo PvP thực chiến — từ đẩy lùi mở góc bắn đến Triage và kéo lan của Druid.',
-    },
-    body: {
-      en: [
-        'Unlike scripted fake tutorials, every Pactkeeper story battle runs on the exact same server combat engine as Ranked PvP.',
-        'Commander Reinhardt guides you step-by-step through real tactical puzzles: swapping with Guard + Iron Body, stacking Steady Aim charges, and finishing a 4-HP boss in a single Paused-Instant.',
-        'Chapter 0 takes just 2–5 minutes and rewards 200 Gems upon completion.',
-      ],
-      vi: [
-        'Khác với các màn hướng dẫn giả lập, mọi trận cốt truyện của Pactkeeper đều chạy trên chính combat server của Ranked PvP.',
-        'Chỉ huy Reinhardt dẫn dắt bạn qua các bài toán chiến thuật thực thụ: hoán đổi Guard + Iron Body, tích điểm Steady Aim và kết liễu boss 4 HP trong đúng 1 Paused-Instant.',
-        'Chương 0 chỉ mất 2–5 phút và tặng ngay 200 Gem khi hoàn thành.',
-      ],
-    },
-  },
-  {
     id: 'fair-play-economy',
     category: 'dev',
-    date: '2026-11-08',
+    date: '2026-11-12',
     image: '/assets/story/bg_c0_pactkeeper_awaken.png',
     title: {
       en: 'Fair Play Commitment: Zero Pay-to-Win & Transparent Gacha Rates',
       vi: 'Cam Kết Công Bằng: Không Pay-to-Win & Minh Bạch Tỷ Lệ Gacha',
     },
     summary: {
-      en: 'New accounts receive 5 of 6 units, 6 starter weapons, and 3 trinkets on first login. Paid items never alter combat rules.',
-      vi: 'Tài khoản mới nhận sẵn 5/6 tướng, 6 vũ khí và 3 trinket ngay lần đăng nhập đầu tiên. Không có gói nạp nào thay đổi luật chiến đấu.',
+      en: 'New accounts receive 5 starter units, 6 weapons, and 3 trinkets on first login. Paid items never alter combat rules.',
+      vi: 'Tài khoản mới nhận sẵn 5 tướng khởi đầu, 6 vũ khí và 3 trinket ngay lần đăng nhập đầu tiên. Không có gói nạp nào thay đổi luật chiến đấu.',
     },
     body: {
       en: [
@@ -116,30 +142,6 @@ export const CHRONICLES: ChronicleArticle[] = [
       vi: [
         'Pactkeeper đặt tư duy chiến thuật lên hàng đầu. Mọi nội tại lớp, kiểu di chuyển và luật giao tranh đều công bằng 100% cho mọi người chơi.',
         'Vật phẩm Gacha trùng tự động quy đổi thành Gem (30 / 80 / 150 Gem theo bậc), và cổng nạp Gem VND tùy chọn được xác thực an toàn qua PayOS VietQR.',
-      ],
-    },
-  },
-  {
-    id: 'weekly-shop-rotation',
-    category: 'event',
-    date: '2026-11-04',
-    image: '/assets/showcase/chapter3.png',
-    title: {
-      en: 'Weekly Class Bundles & Milestone Quests Live Rotation',
-      vi: 'Xoay Vòng Gói Lớp Tướng Hàng Tuần & Nhiệm Vụ Cột Mốc',
-    },
-    summary: {
-      en: 'Every Monday introduces curated Weekly Class Bundles and Daily Special Deals purchasable with earned in-game Gems.',
-      vi: 'Mỗi thứ Hai cập nhật Gói Lớp Tướng Hàng Tuần và Ưu Đãi Ngày có thể mua trực tiếp bằng Gem cày trong game.',
-    },
-    body: {
-      en: [
-        'Complete server-tracked action milestones — such as winning with 3+ units alive to earn the Sharp Dagger (+5 Speed) or spending 1,000 Gems to unlock Steel Heels.',
-        'All shop rotations and reward rules are live-configured by moderators without requiring client downloads.',
-      ],
-      vi: [
-        'Hoàn thành các mốc hành động được server ghi nhận — như thắng trận còn từ 3 tướng sống sót để nhận Sharp Dagger (+5 Speed).',
-        'Toàn bộ lịch xoay vòng Shop và nhiệm vụ đều được cập nhật trực tiếp từ hệ thống quản trị mà không cần tải lại bản cài đặt.',
       ],
     },
   },
@@ -158,12 +160,12 @@ export const LORE_CODEX: LoreCodexEntry[] = [
   {
     id: 'time-sight',
     tag: 'DIVINE GIFT',
-    title: { en: 'Time Sight (The Eye)', vi: 'Thời Nhãn (Time Sight)' },
-    subtitle: { en: '0.3-Second Tactical Foresight', vi: 'Tiên tri dòng thời gian 0.3 giây' },
+    title: { en: 'Time Sight (The Heavenly Eye)', vi: 'Thời Nhãn (Time Sight)' },
+    subtitle: { en: 'Freeze Battle at Every Paused Instant', vi: 'Đóng băng chiến trường tại mỗi Paused Instant' },
     icon: '/assets/ui/OpenedEye.png',
     description: {
-      en: 'Granted to Varek through his pact with the Gods, Time Sight fractures chaotic warfare into crisp 0.3-second Instants. In battle, the Timeline Ready Queue is Varek’s vision — revealing exact turn order before any command is committed.',
-      vi: 'Món quà từ giao ước với Thần linh giúp Varek phân tách chiến trường hỗn loạn thành từng nhịp 0.3 giây sắc nét. Trong trận đấu, thanh Ready Queue chính là tầm nhìn Thời Nhãn — hé lộ chính xác thứ tự hành động trước khi khóa lệnh.',
+      en: 'Granted to Varek through his pact with the Gods, Time Sight freezes chaotic warfare whenever a unit reaches Step 0. In battle, the Ready Bar is Varek’s vision — revealing exact turn order and reach before any command is committed.',
+      vi: 'Món quà từ giao ước với Thần linh giúp Varek đóng băng chiến trường hỗn loạn mỗi khi một vị tướng chạm Step 0. Trong trận đấu, thanh Ready Bar chính là tầm nhìn Thời Nhãn — hé lộ chính xác thứ tự hành động và tầm đánh trước khi khóa lệnh.',
     },
   },
   {
@@ -184,19 +186,19 @@ export const LORE_CODEX: LoreCodexEntry[] = [
     subtitle: { en: 'Master of Grid Formations', vi: 'Bậc Thầy Đội Hình Bàn Cờ' },
     icon: '/assets/skills/Shield.png',
     description: {
-      en: 'A veteran tactician who drills Varek in the unforgiving geometry of the 9×7 battlefield — teaching Guard swaps, diagonal Archer lines, Half-Instant Triage timing, and multi-unit Focus Fire.',
-      vi: 'Vị chỉ huy lão luyện rèn giũa Varek từng đường đi nước bước trên bàn cờ 9×7 — từ hoán đổi Guard, căn góc bắn chéo, nhịp Triage Half-Instant đến pha dồn sát thương nhiều tướng.',
+      en: 'A veteran tactician who drills Varek in the unforgiving geometry of the 9×7 battlefield — teaching Guard! swaps, diagonal Archer lines, Half-Instant Triage! step transfers, and multi-unit Focus Fire.',
+      vi: 'Vị chỉ huy lão luyện rèn giũa Varek từng đường đi nước bước trên bàn cờ 9×7 — từ hoán đổi Guard!, căn góc bắn chéo, chuyển Step bằng Triage! đến pha dồn sát thương nhiều tướng.',
     },
   },
   {
-    id: 'realm',
-    tag: 'SETTING',
-    title: { en: 'Divine Eye Realm', vi: 'Vùng Đất Divine Eye Realm' },
-    subtitle: { en: 'A Fractured 9×7 Arena of Factions', vi: 'Đấu Trường 9×7 Của Những Giao Ước' },
-    icon: '/assets/skills/Monocle.png',
+    id: 'slayer-sovereign',
+    tag: 'CH.4 RIVAL',
+    title: { en: 'The Slayer Sovereign', vi: 'Slayer Sovereign — Bạo Chúa Nhật Thực' },
+    subtitle: { en: 'Wielder of The Berserker Pact', vi: 'Chủ Nhân Giao Ước Cuồng Chiến' },
+    icon: '/assets/units/slayer.png',
     description: {
-      en: 'A medieval realm scarred by rival warlords, corrupt tacticians, and ancient forest pacts. Victory belongs not to raw numbers, but to commanders who read the timeline and outmaneuver their opponent.',
-      vi: 'Một vùng đất trung cổ bị chia cắt bởi các lãnh chúa, chiến thuật gia sa ngã và giao ước rừng cổ xưa. Chiến thắng không thuộc về số đông mà thuộc về kẻ đọc vị được dòng thời gian.',
+      en: 'Ruler of the Throne of the Eclipse and master of both Warrior and Tank arts. Striking him without a follow-up plan fuels his Hot Blooded overheal and stacks Anger toward permanent ×2 Fury.',
+      vi: 'Kẻ thống trị Ngai Vàng Nhật Thực, tinh thông cả hai hệ Warrior và Tank. Tấn công hắn thiếu tính toán sẽ kích hoạt Hot Blooded hút máu vượt ngưỡng và tích Anger hóa Fury ×2 sát thương vĩnh viễn.',
     },
   },
 ];
