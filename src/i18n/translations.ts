@@ -18,11 +18,11 @@ export const TRANSLATIONS = {
       subtitle:
         'Pactkeeper is a 2-player online 2D Strategy RPG built around the Instant Timeline. Freeze battle at every Paused Instant, chain multi-unit combos, and climb the server-authoritative PvP ladder.',
       ctaPrimary: 'Download Free for PC',
-      ctaSub: 'Windows PC • < 150 MB',
+      ctaSub: 'Windows PC',
       ctaSecondary: 'Explore Gallery',
       trust: [
         'Free-to-Play',
-        'Under 150 MB Install',
+        'No Launcher Required',
         '100% Server-Authoritative',
         'Google Sign-In',
       ],
@@ -114,8 +114,8 @@ export const TRANSLATIONS = {
       steps: [
         {
           num: '01',
-          title: 'Download Lightweight PC Build',
-          desc: 'Grab the latest Windows PC .zip package (~128 MB). Extract and launch PACTKEEPER.exe — no bloated 20 GB launcher required.',
+          title: 'Download the Windows PC Build',
+          desc: 'Grab the latest Windows PC .zip package. Extract and launch PACTKEEPER.exe — no heavy launcher required.',
         },
         {
           num: '02',
@@ -162,7 +162,7 @@ export const TRANSLATIONS = {
       specsTitle: 'Windows PC Requirements',
       specs: [
         { label: 'Operating System', value: 'Windows 10 / 11 (64-bit)' },
-        { label: 'Install Size', value: '~128 MB (Target < 150 MB)' },
+        { label: 'Package Format', value: 'Portable .zip (No Installer Required)' },
         { label: 'Engine', value: 'Unity 6 (2D Lightweight Build)' },
         { label: 'Controls', value: 'Mouse Left-Click (Action) & Right-Click (Inspect)' },
         { label: 'Network', value: 'Broadband Internet (Online PvP & Story Sync)' },
@@ -209,7 +209,7 @@ export const TRANSLATIONS = {
     },
     downloadModal: {
       title: 'Download Pactkeeper (Windows PC)',
-      version: 'Windows PC Client • < 150 MB (.zip)',
+      version: 'Windows PC Client (.zip)',
       versionPrefix: 'Latest Release',
       minSupportedLabel: 'Min',
       updatedLabel: 'Updated',
@@ -221,7 +221,7 @@ export const TRANSLATIONS = {
       stepsTitle: 'Quick Install Guide:',
       steps: [
         'Download & extract the game .zip archive to any folder on Windows 10/11.',
-        'Run PACTKEEPER.exe (under 150 MB total footprint).',
+        'Run PACTKEEPER.exe directly — no separate installer required.',
         'Sign in with Google and complete Chapter 0 to unlock Ranked PvP.',
       ],
       legalPrefix: 'By downloading and playing Pactkeeper, you agree to our',
@@ -248,11 +248,11 @@ export const TRANSLATIONS = {
       subtitle:
         'Pactkeeper là game 2D Chiến Thuật RPG 1v1 Online xoay quanh dòng thời gian Instant. Đóng băng trận đấu ở mỗi Paused Instant, nối chuỗi combo 5 tướng và leo hạng trên máy chủ chống gian lận.',
       ctaPrimary: 'Tải Miễn Phí Cho PC',
-      ctaSub: 'Windows PC • < 150 MB',
+      ctaSub: 'Windows PC',
       ctaSecondary: 'Xem Thư Viện Ảnh',
       trust: [
         'Miễn Phí (Free-to-Play)',
-        'Siêu Nhẹ < 150 MB',
+        'Giải Nén Chơi Ngay',
         '100% Server-Authoritative',
         'Đăng Nhập Google',
       ],
@@ -344,8 +344,8 @@ export const TRANSLATIONS = {
       steps: [
         {
           num: '01',
-          title: 'Tải Bản PC Siêu Nhẹ',
-          desc: 'Tải gói cài đặt Windows PC mới nhất (~128 MB .zip). Giải nén và mở PACTKEEPER.exe chơi ngay — không cần launcher nặng nề.',
+          title: 'Tải Bản Cài Đặt Windows PC',
+          desc: 'Tải gói cài đặt Windows PC (.zip) mới nhất. Giải nén và mở PACTKEEPER.exe chơi ngay — không cần launcher nặng nề.',
         },
         {
           num: '02',
@@ -392,7 +392,7 @@ export const TRANSLATIONS = {
       specsTitle: 'Cấu Hình Windows PC',
       specs: [
         { label: 'Hệ Điều Hành', value: 'Windows 10 / 11 (64-bit)' },
-        { label: 'Dung Lượng', value: '~128 MB (Mục tiêu < 150 MB)' },
+        { label: 'Định Dạng', value: 'Gói .zip giải nén chơi ngay (Không cần cài đặt)' },
         { label: 'Engine', value: 'Unity 6 (Bản 2D tối ưu nhẹ)' },
         { label: 'Điều Khiển', value: 'Chuột Trái (Thao tác) & Chuột Phải (Xem chi tiết)' },
         { label: 'Kết Nối', value: 'Internet ổn định (PvP Online & Đồng bộ cốt truyện)' },
@@ -423,7 +423,7 @@ export const TRANSLATIONS = {
     },
     finalCta: {
       title: 'Sẵn Sàng Lập Giao Ước?',
-      subtitle: 'Tải ngay bản Windows PC siêu nhẹ (~128 MB) và khẳng định bản lĩnh chiến thuật trên bàn cờ 9×7 hôm nay.',
+      subtitle: 'Tải ngay bản Windows PC và khẳng định bản lĩnh chiến thuật trên bàn cờ 9×7 hôm nay.',
       btn: 'Tải Pactkeeper Cho PC',
     },
     footer: {
@@ -439,7 +439,7 @@ export const TRANSLATIONS = {
     },
     downloadModal: {
       title: 'Tải Pactkeeper (Windows PC)',
-      version: 'Bản cài đặt Windows PC • < 150 MB (.zip)',
+      version: 'Bản cài đặt Windows PC (.zip)',
       versionPrefix: 'Bản phát hành mới nhất',
       minSupportedLabel: 'Tối thiểu',
       updatedLabel: 'Cập nhật',
@@ -451,7 +451,7 @@ export const TRANSLATIONS = {
       stepsTitle: 'Hướng dẫn cài đặt nhanh:',
       steps: [
         'Tải và giải nén gói game (.zip) vào thư mục bất kỳ trên Windows 10/11.',
-        'Chạy file PACTKEEPER.exe (tổng dung lượng nhẹ dưới 150 MB).',
+        'Chạy trực tiếp file PACTKEEPER.exe — không cần cài đặt phức tạp.',
         'Đăng nhập bằng Google và hoàn thành Chương 0 để mở khóa Ranked PvP.',
       ],
       legalPrefix: 'Khi tải xuống và chơi Pactkeeper, bạn đồng ý với',
