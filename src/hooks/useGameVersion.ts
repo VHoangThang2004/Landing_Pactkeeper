@@ -1,11 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
 
+export interface GameVersionReleaseEntry {
+  version: string;
+  fileName?: string;
+  downloadUrl?: string;
+  releasedAtUtc?: string;
+  endedAtUtc?: string | null;
+  patchNotes?: string;
+}
+
 export interface GameVersionInfo {
   latestVersion: string;
   minSupportedVersion: string;
   downloadUrl: string;
   patchNotes: string;
   updatedAt?: string;
+  releaseHistory: GameVersionReleaseEntry[];
 }
 
 export interface UseGameVersionResult {
@@ -38,6 +48,25 @@ function isValidHttpUrl(value: string): boolean {
   }
 }
 
+function normalizeReleaseHistory(raw: unknown): GameVersionReleaseEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === 'object'))
+    .map((entry) => {
+      const version = pickString(entry, ['version', 'Version']);
+      const rawUrl = pickString(entry, ['downloadUrl', 'DownloadUrl']);
+      return {
+        version,
+        fileName: pickString(entry, ['fileName', 'FileName']) || undefined,
+        downloadUrl: isValidHttpUrl(rawUrl) ? rawUrl : undefined,
+        releasedAtUtc: pickString(entry, ['releasedAtUtc', 'ReleasedAtUtc']) || undefined,
+        endedAtUtc: pickString(entry, ['endedAtUtc', 'EndedAtUtc']) || null,
+        patchNotes: pickString(entry, ['patchNotes', 'PatchNotes']) || undefined,
+      };
+    })
+    .filter((entry) => Boolean(entry.version));
+}
+
 function normalizeGameVersion(raw: unknown): GameVersionInfo | null {
   if (!raw || typeof raw !== 'object') return null;
   const root = raw as Record<string, unknown>;
@@ -50,7 +79,13 @@ function normalizeGameVersion(raw: unknown): GameVersionInfo | null {
   ]);
   const rawDownloadUrl = pickString(root, ['downloadUrl', 'DownloadUrl', 'updateUrl', 'UpdateUrl']);
   const downloadUrl = isValidHttpUrl(rawDownloadUrl) ? rawDownloadUrl : '';
-  const patchNotes = pickString(root, ['patchNotes', 'PatchNotes', 'releaseNotes', 'ReleaseNotes']);
+  const releaseHistory = normalizeReleaseHistory(root.releaseHistory ?? root.ReleaseHistory);
+  const latestReleaseEntry =
+    releaseHistory.find((entry) => entry.version === latestVersion) ?? releaseHistory[0];
+  const patchNotes =
+    pickString(root, ['patchNotes', 'PatchNotes', 'releaseNotes', 'ReleaseNotes']) ||
+    latestReleaseEntry?.patchNotes ||
+    '';
   const updatedAt =
     pickString(root, ['updatedAt', 'UpdatedAt', 'lastUpdatedAt', 'LastUpdatedAt']) || undefined;
 
@@ -64,6 +99,7 @@ function normalizeGameVersion(raw: unknown): GameVersionInfo | null {
     downloadUrl,
     patchNotes,
     updatedAt,
+    releaseHistory,
   };
 }
 

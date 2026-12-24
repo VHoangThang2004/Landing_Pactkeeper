@@ -1,19 +1,16 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowRight,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Download,
   Expand,
-  Flame,
   Images,
   ShieldCheck,
 } from 'lucide-react';
 import { Button } from '@astryxdesign/core/Button';
 import { HERO_SLIDES } from '../data/gameData';
-import type { ActiveGachaBanner } from '../hooks/useActiveBanners';
 import { useLanguage } from '../i18n/LanguageContext';
 import { AmbientParticles } from './AmbientParticles';
 
@@ -21,7 +18,6 @@ interface HeroSectionProps {
   onDownloadClick: () => void;
   onGalleryClick: (index: number) => void;
   latestVersion?: string;
-  featuredBanner?: ActiveGachaBanner | null;
 }
 
 const SLIDE_INTERVAL_MS = 4600;
@@ -30,7 +26,6 @@ export function HeroSection({
   onDownloadClick,
   onGalleryClick,
   latestVersion,
-  featuredBanner,
 }: HeroSectionProps) {
   const { lang, t } = useLanguage();
   const [slideIdx, setSlideIdx] = useState(0);
@@ -91,50 +86,14 @@ export function HeroSection({
 
       {/* Main Editorial Grid */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full my-auto">
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Editorial Identity & CTA */}
           <motion.div
             initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65 }}
-            className="lg:col-span-7 space-y-6"
+            className="lg:col-span-7 space-y-5"
           >
-            {/* Live Rate-Up Event Announcement Pill */}
-            {featuredBanner && featuredBanner.isLimited && (
-              <a
-                href="#events"
-                className="group inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all max-w-full"
-                style={{
-                  backgroundColor: 'color-mix(in srgb, var(--color-error-muted) 75%, var(--color-background-card))',
-                  border: '1px solid var(--color-border-emphasized)',
-                  color: 'var(--color-text-primary)',
-                }}
-              >
-                <span
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase shrink-0"
-                  style={{ backgroundColor: 'var(--color-error)', color: '#fff' }}
-                >
-                  <Flame className="w-3 h-3" />
-                  {lang === 'vi' ? 'EVENT MỚI' : 'RATE-UP'}
-                </span>
-                <span className="truncate">
-                  <strong style={{ color: 'var(--color-text-accent)' }}>
-                    {featuredBanner.name}
-                  </strong>
-                  {' — '}
-                  {featuredBanner.totalFeaturedRatePercent > 0
-                    ? lang === 'vi'
-                      ? `Tướng Slayer (${featuredBanner.totalFeaturedRatePercent}% Rate-Up)`
-                      : `Slayer Dual-Class (${featuredBanner.totalFeaturedRatePercent}% Rate-Up)`
-                    : featuredBanner.description}
-                </span>
-                <ArrowRight
-                  className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5"
-                  style={{ color: 'var(--color-icon-accent)' }}
-                />
-              </a>
-            )}
-
             {/* Royal Crest Brand Mark */}
             <div className="flex items-center gap-3.5">
               <div
@@ -176,7 +135,7 @@ export function HeroSection({
             </div>
 
             <p
-              className="text-base sm:text-lg leading-relaxed max-w-xl"
+              className="text-base sm:text-lg pk-prose-copy"
               style={{ color: 'var(--color-text-secondary)' }}
             >
               {t.hero.subtitle}
@@ -204,7 +163,7 @@ export function HeroSection({
             </div>
 
             {/* Trust Strip */}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-2">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-5 gap-y-2.5 pt-2">
               {t.hero.trust.map((item) => (
                 <div
                   key={item}

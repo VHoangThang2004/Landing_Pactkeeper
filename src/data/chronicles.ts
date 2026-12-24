@@ -7,6 +7,7 @@ export interface ChronicleArticle {
   category: ChronicleCategory;
   date: string;
   featured?: boolean;
+  isLive?: boolean;
   image: string;
   title: LocalizedText;
   summary: LocalizedText;
@@ -14,6 +15,33 @@ export interface ChronicleArticle {
 }
 
 export const CHRONICLES: ChronicleArticle[] = [
+  {
+    id: 'v0913-ui-maintenance-onboarding-update',
+    category: 'patch',
+    date: '2026-12-22',
+    featured: true,
+    image: '/assets/showcase/Background_Image_MainMenu.png',
+    title: {
+      en: 'Patch v0.913: Rebuilt Unit Config, Mailbox Gacha Reveal, Chapter 0 Overhaul & Scheduled Maintenance',
+      vi: 'Bản Cập Nhật v0.913: Làm Mới Unit Config, Gacha Phong Bì Thư, Chương 0 Mới & Hệ Thống Bảo Trì',
+    },
+    summary: {
+      en: 'Major UX/combat polish featuring flip-card Unit Config, TurnClock pause overlay, Battle Log, rebuilt Chapter 0 coaching, 5-copy gear cap, X2 First Top-Up, and Mailbox maintenance Gem rewards.',
+      vi: 'Nâng cấp toàn diện giao diện & trải nghiệm chiến đấu: Unit Config thẻ lật, TurnClock & Battle Log, hướng dẫn Chương 0 mới, giới hạn 5 bản sao trang bị, X2 nạp đầu và quà Gem bảo trì qua Hộp thư.',
+    },
+    body: {
+      en: [
+        'Battle & UI Overhaul: Unit Config has been rebuilt with flip cards and class card art; Gacha summons now feature an animated mailbox envelope reveal; and matches gain a TurnClock pause overlay, Battle Log, Rule Cards, Skill Point bar, and unified hover tooltips.',
+        'Combat Balance & Onboarding: Chapter 0 onboarding has been redesigned with animated Reinhardt coaching and custom story maps. Warrior’s Assault passive now converts 3 Momentum stacks into Charging Strike, trinkets cost 1 SP, and every turn guarantees at least 10 seconds.',
+        'Live Ops & Economy: Weapon and trinket ownership caps are raised to 5 copies, X2 First Top-Up bonuses apply per package, single-active-session protection guards accounts across devices, and scheduled maintenance now delivers Gem compensation directly to your in-game Mailbox.',
+      ],
+      vi: [
+        'Làm mới giao diện & chiến đấu: Màn hình Unit Config được thiết kế lại dạng thẻ lật kèm artwork hệ tướng; mở Gacha chuyển sang hiệu ứng phong bì thư; trận đấu bổ sung TurnClock khi đóng băng thời gian, Battle Log, thẻ luật chơi, thanh SP và tooltip đồng nhất.',
+        'Cân bằng & Hướng dẫn Chương 0: Màn mở đầu Chương 0 được thiết kế lại cùng hội thoại động của Reinhardt và bản đồ Story tùy chỉnh. Nội tại Assault của Warrior nay tích 3 tầng Momentum để chuyển hóa thành Charging Strike, Trinket tiêu tốn 1 SP và mỗi lượt luôn đảm bảo tối thiểu 10 giây.',
+        'Vận hành & Kinh tế: Nâng giới hạn sở hữu vũ khí/trinket lên 5 bản sao, áp dụng thưởng X2 nạp lần đầu theo từng gói, bảo vệ đăng nhập đơn thiết bị và gửi quà Gem bồi thường bảo trì trực tiếp vào Hộp thư (Mailbox).',
+      ],
+    },
+  },
   {
     id: 'slayer-rate-up-event',
     category: 'event',
@@ -84,14 +112,14 @@ export const CHRONICLES: ChronicleArticle[] = [
     },
     body: {
       en: [
-        'Unlike scripted fake tutorials, every Pactkeeper story battle runs on the exact same server combat engine as Ranked PvP, with FIFO passive trigger queues and server-validated skill reach.',
-        'Commander Reinhardt guides you through real tactical puzzles from Chapter 0 to Chapter 4: refreshing movement with Limit Break!, swapping into Iron Body, pulling enemies into Druid cleaves, and kiting Slayer’s 1-Instant Hot Blooded.',
-        'Chapter 0 takes just 2–5 minutes and rewards 200 Gems upon completion.',
+        'Unlike scripted tutorials, every Pactkeeper Story battle runs on the same dedicated combat server as Ranked PvP, with deterministic passive resolution and server-validated skill ranges.',
+        'Commander Reinhardt introduces practical tactics across Chapters 0–4: movement refresh with Limit Break!, frontline Guard! swaps, Druid Pull! cleaves, and ranged spacing against Slayer’s Hot Blooded.',
+        'Chapter 0 takes 2–5 minutes and rewards 200 Gems upon completion.',
       ],
       vi: [
-        'Khác với các màn hướng dẫn giả lập, mọi trận cốt truyện của Pactkeeper đều chạy trên chính combat server của Ranked PvP với hàng đợi kích hoạt nội tại FIFO chuẩn xác.',
-        'Chỉ huy Reinhardt dẫn dắt bạn qua các bài toán chiến thuật thực thụ từ Chương 0 đến Chương 4: làm mới di chuyển bằng Limit Break!, hoán đổi Guard!, kéo địch vào tầm quét Druid và thả diều khắc chế Hot Blooded của Slayer.',
-        'Chương 0 chỉ mất 2–5 phút và tặng ngay 200 Gem khi hoàn thành.',
+        'Mọi màn chơi Cốt truyện của Pactkeeper đều vận hành trên chính máy chủ chiến đấu của Ranked PvP, đảm bảo thứ tự kích hoạt nội tại và phạm vi kỹ năng đồng nhất.',
+        'Chỉ huy Reinhardt hướng dẫn các tình huống chiến thuật thực tế từ Chương 0 đến Chương 4: làm mới di chuyển bằng Limit Break!, hoán đổi Guard!, kéo mục tiêu bằng Pull! và giữ khoảng cách khắc chế Hot Blooded của Slayer.',
+        'Chương 0 kéo dài khoảng 2–5 phút và tặng 200 Gem sau khi hoàn thành.',
       ],
     },
   },
@@ -110,14 +138,14 @@ export const CHRONICLES: ChronicleArticle[] = [
     },
     body: {
       en: [
-        'Every Ranked PvP match spawns an isolated Headless Unity Dedicated Server so both players compete under identical, tamper-proof rules.',
-        'Players start at 0 LP (Beginner) and advance every 100 LP through Master, Captain, Pactkeeper, Warlord, Grand Commander, and the pinnacle Union tier (600+ LP).',
+        'Every Ranked PvP match runs on an isolated dedicated game server so both players compete under identical, tamper-resistant rules.',
+        'Players start at 0 LP (Beginner) and advance every 100 LP through Master, Captain, Pactkeeper, Warlord, Grand Commander, and Union (600+ LP).',
         'Milestone Rewards are active: Win 3 matches for 500 Gems, or Win 10 matches to unlock the Druid unit for free.',
       ],
       vi: [
-        'Mỗi trận Ranked PvP đều khởi tạo một Headless Unity Dedicated Server riêng biệt, đảm bảo luật chơi minh bạch tuyệt đối.',
-        'Người chơi khởi đầu từ 0 LP (Beginner) và thăng hạng mỗi 100 LP qua Master, Captain, Pactkeeper, Warlord, Grand Commander đến đỉnh cao Union (600+ LP).',
-        'Chuỗi thưởng mốc đang mở: Thắng 3 trận nhận 500 Gem, thắng 10 trận mở khóa miễn phí tướng Druid.',
+        'Mỗi trận Ranked PvP vận hành trên một phiên máy chủ chuyên biệt độc lập, đảm bảo luật chơi minh bạch và công bằng.',
+        'Người chơi khởi đầu từ 0 LP (Beginner) và thăng hạng mỗi 100 LP qua Master, Captain, Pactkeeper, Warlord, Grand Commander đến bậc cao nhất Union (600+ LP).',
+        'Chuỗi phần thưởng mốc đang mở: Thắng 3 trận nhận 500 Gem, thắng 10 trận mở khóa miễn phí tướng Druid.',
       ],
     },
   },

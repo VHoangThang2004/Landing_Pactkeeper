@@ -161,41 +161,43 @@ export function MediaFaqSection({ onDownloadClick, onGalleryClick, latestVersion
               transition={{ duration: 0.24 }}
               className="space-y-6"
             >
-              <div className="grid md:grid-cols-3 gap-5">
+              <div className="grid md:grid-cols-3 gap-5 items-stretch">
                 {t.howItWorks.steps.map((step, i) => {
                   const Icon = stepIcons[i];
                   return (
                     <Card key={step.num} variant="default" padding={5} width="100%">
-                      <div className="flex items-center justify-between mb-4">
-                        <div
-                          className="w-11 h-11 rounded-xl flex items-center justify-center"
-                          style={{
-                            backgroundColor: 'var(--color-accent-muted)',
-                            border: '1px solid var(--color-border-emphasized)',
-                            color: 'var(--color-icon-accent)',
-                          }}
-                        >
-                          <Icon className="w-5 h-5" />
+                      <div className="h-full flex flex-col">
+                        <div className="flex items-center justify-between mb-4">
+                          <div
+                            className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+                            style={{
+                              backgroundColor: 'var(--color-accent-muted)',
+                              border: '1px solid var(--color-border-emphasized)',
+                              color: 'var(--color-icon-accent)',
+                            }}
+                          >
+                            <Icon className="w-5 h-5" />
+                          </div>
+                          <span
+                            className="font-mono font-black text-3xl opacity-25"
+                            style={{ color: 'var(--color-text-accent)' }}
+                          >
+                            {step.num}
+                          </span>
                         </div>
-                        <span
-                          className="font-mono font-black text-3xl opacity-25"
-                          style={{ color: 'var(--color-text-accent)' }}
+                        <h3
+                          className="font-display font-bold text-lg mb-2"
+                          style={{ color: 'var(--color-text-primary)' }}
                         >
-                          {step.num}
-                        </span>
+                          {step.title}
+                        </h3>
+                        <p
+                          className="text-sm leading-relaxed flex-1"
+                          style={{ color: 'var(--color-text-secondary)' }}
+                        >
+                          {step.desc}
+                        </p>
                       </div>
-                      <h3
-                        className="font-display font-bold text-lg mb-1.5"
-                        style={{ color: 'var(--color-text-primary)' }}
-                      >
-                        {step.title}
-                      </h3>
-                      <p
-                        className="text-sm leading-relaxed"
-                        style={{ color: 'var(--color-text-secondary)' }}
-                      >
-                        {step.desc}
-                      </p>
                     </Card>
                   );
                 })}
@@ -219,24 +221,24 @@ export function MediaFaqSection({ onDownloadClick, onGalleryClick, latestVersion
                     {t.faq.specsTitle}
                   </h3>
                 </div>
-                <dl className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <dl className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
                   {t.faq.specs.map((spec) => (
                     <div
                       key={spec.label}
-                      className="rounded-xl p-3.5"
+                      className="rounded-xl p-4 h-full flex flex-col justify-between"
                       style={{
                         backgroundColor: 'var(--color-background-surface)',
                         border: '1px solid var(--color-border)',
                       }}
                     >
                       <dt
-                        className="text-[11px] font-mono uppercase"
+                        className="text-[11px] font-mono uppercase tracking-wider"
                         style={{ color: 'var(--color-text-secondary)' }}
                       >
                         {spec.label}
                       </dt>
                       <dd
-                        className="text-sm font-semibold mt-1"
+                        className="text-sm font-semibold mt-1.5 leading-snug"
                         style={{ color: 'var(--color-text-primary)' }}
                       >
                         {spec.value}
@@ -321,7 +323,7 @@ export function MediaFaqSection({ onDownloadClick, onGalleryClick, latestVersion
               {t.finalCta.title}
             </h2>
             <p
-              className="mt-3 text-base sm:text-lg"
+              className="mt-3 text-base sm:text-lg max-w-xl mx-auto leading-relaxed"
               style={{ color: 'var(--color-text-secondary)' }}
             >
               {t.finalCta.subtitle}

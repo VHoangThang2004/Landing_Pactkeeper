@@ -187,9 +187,6 @@ export function DownloadModal({
   const versionSubtitle = versionInfo?.latestVersion
     ? [
         `${t.downloadModal.versionPrefix} v${versionInfo.latestVersion}`,
-        versionInfo.minSupportedVersion
-          ? `${t.downloadModal.minSupportedLabel} v${versionInfo.minSupportedVersion}`
-          : '',
         updatedDate ? `${t.downloadModal.updatedLabel}: ${updatedDate}` : '',
       ]
         .filter(Boolean)

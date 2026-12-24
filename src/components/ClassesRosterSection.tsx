@@ -322,7 +322,7 @@ export function ClassesRosterSection({
                 >
                   {/* Brief Bio / Playstyle Summary */}
                   <p
-                    className="text-base sm:text-lg leading-relaxed"
+                    className="text-base sm:text-lg pk-prose-copy"
                     style={{ color: 'var(--color-text-primary)' }}
                   >
                     {activeUnit.summary[lang]}
@@ -354,9 +354,9 @@ export function ClassesRosterSection({
                   </div>
 
                   {/* Signature Kit Summary (No Numeric Clutter) */}
-                  <div className="grid sm:grid-cols-2 gap-3.5">
+                  <div className="grid sm:grid-cols-2 gap-3.5 items-stretch">
                     <div
-                      className="rounded-xl p-4"
+                      className="rounded-xl p-4 h-full flex flex-col"
                       style={{
                         backgroundColor: 'var(--color-background-surface)',
                         border: '1px solid var(--color-border)',
@@ -366,11 +366,11 @@ export function ClassesRosterSection({
                         className="flex items-center gap-2 text-xs font-mono font-bold mb-1.5"
                         style={{ color: 'var(--color-text-info)' }}
                       >
-                        <Footprints className="w-4 h-4" />
+                        <Footprints className="w-4 h-4 shrink-0" />
                         <span>{activeKit.moveSkill.name}</span>
                       </div>
                       <p
-                        className="text-xs sm:text-sm leading-relaxed"
+                        className="text-xs sm:text-sm leading-relaxed flex-1"
                         style={{ color: 'var(--color-text-secondary)' }}
                       >
                         {activeKit.moveSkill.description[lang]}
@@ -378,7 +378,7 @@ export function ClassesRosterSection({
                     </div>
 
                     <div
-                      className="rounded-xl p-4"
+                      className="rounded-xl p-4 h-full flex flex-col"
                       style={{
                         backgroundColor: 'var(--color-background-surface)',
                         border: '1px solid var(--color-border)',
@@ -388,11 +388,11 @@ export function ClassesRosterSection({
                         className="flex items-center gap-2 text-xs font-mono font-bold mb-1.5"
                         style={{ color: 'var(--color-text-accent)' }}
                       >
-                        <Shield className="w-4 h-4" />
+                        <Shield className="w-4 h-4 shrink-0" />
                         <span>{activeKit.classSkill.name}</span>
                       </div>
                       <p
-                        className="text-xs sm:text-sm leading-relaxed"
+                        className="text-xs sm:text-sm leading-relaxed flex-1"
                         style={{ color: 'var(--color-text-secondary)' }}
                       >
                         {activeKit.classSkill.description[lang]}

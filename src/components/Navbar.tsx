@@ -9,10 +9,11 @@ import { SECTION_NODES } from './SectionRail';
 
 interface NavbarProps {
   activeId: string;
+  onNavigate: (id: string) => void;
   onDownloadClick: () => void;
 }
 
-export function Navbar({ activeId, onDownloadClick }: NavbarProps) {
+export function Navbar({ activeId, onNavigate, onDownloadClick }: NavbarProps) {
   const { lang, toggleLang, t } = useLanguage();
   const { mode, toggleMode } = useThemeMode();
   const [scrolled, setScrolled] = useState(false);
@@ -40,7 +41,14 @@ export function Navbar({ activeId, onDownloadClick }: NavbarProps) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-4">
         {/* Official Royal Crest Brand */}
-        <a href="#top" className="flex items-center gap-3 group shrink-0">
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate('top');
+          }}
+          className="flex items-center gap-3 group shrink-0"
+        >
           <div
             className="relative w-11 h-11 rounded-xl flex items-center justify-center p-1 transition-transform group-hover:scale-105"
             style={{
@@ -76,6 +84,11 @@ export function Navbar({ activeId, onDownloadClick }: NavbarProps) {
               <a
                 key={node.id}
                 href={`#${node.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(node.id);
+                }}
+                aria-current={isActive ? 'true' : undefined}
                 className="relative px-3.5 py-2 text-sm font-semibold transition-colors"
                 style={{
                   color: isActive ? 'var(--color-text-accent)' : 'var(--color-text-primary)',
@@ -149,7 +162,11 @@ export function Navbar({ activeId, onDownloadClick }: NavbarProps) {
             <a
               key={node.id}
               href={`#${node.id}`}
-              onClick={() => setMobileOpen(false)}
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileOpen(false);
+                onNavigate(node.id);
+              }}
               className="flex items-center justify-between py-2 text-base font-semibold"
               style={{
                 color:
