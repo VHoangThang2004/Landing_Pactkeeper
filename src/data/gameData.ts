@@ -235,8 +235,8 @@ export const UNIT_VISUAL_META: Record<number, UnitVisualMeta> = {
     passive: {
       name: 'Assault',
       description: {
-        en: 'Builds Momentum after moving to amplify axe strikes in the same Instant.',
-        vi: 'Tích tụ Momentum sau khi di chuyển để khuếch đại sức mạnh đòn bổ rìu ngay trong nhịp đó.',
+        en: 'Gains 1 Momentum each time he uses his movement skill; 3 stacks convert into Charging Strike to amplify melee damage.',
+        vi: 'Nhận 1 tầng Momentum mỗi khi sử dụng kỹ năng di chuyển; đủ 3 tầng chuyển hóa thành Charging Strike giúp tăng sát thương cận chiến.',
       },
     },
   },
@@ -488,8 +488,8 @@ export const STORY_CHAPTERS = [
     title: { en: 'Throne of the Eclipse', vi: 'Ngai Vàng Nhật Thực' },
     image: '/assets/showcase/chapter4.png',
     summary: {
-      en: 'Confront the Slayer Sovereign flanked by his Royal Guard Paladin and Shadow Flanker Assassin. Counter his Hot Blooded lifesteal with Push! and ranged kiting before Anger ignites unstoppable Fury!',
-      vi: 'Đối đầu boss Slayer Sovereign cùng Hộ Vệ Paladin và Sát Thủ cánh. Khắc chế nội tại The Berserker bằng Push! và thả diều tầm xa trước khi Anger kích hoạt trạng thái Fury hủy diệt!',
+      en: 'Confront the Slayer Sovereign flanked by his Royal Guard Paladin and Shadow Flanker Assassin. Counter his Hot Blooded lifesteal with Push! and ranged spacing before Anger triggers Fury.',
+      vi: 'Đối đầu Slayer Sovereign cùng Hộ Vệ Paladin và Sát Thủ cánh. Khắc chế nội tại The Berserker bằng kỹ năng đẩy lùi Push! và giữ khoảng cách tầm xa trước khi Anger kích hoạt trạng thái Fury.',
     },
   },
 ];

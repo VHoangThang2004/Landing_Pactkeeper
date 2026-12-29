@@ -15,9 +15,11 @@ import { ROSTER_UNITS } from './data/gameData';
 import { parseLegalHash, type LegalDocId } from './data/legalPolicies';
 import { useGameVersion } from './hooks/useGameVersion';
 import { useActiveBanners } from './hooks/useActiveBanners';
+import { useSystemConfig } from './hooks/useSystemConfig';
+import { MaintenanceBanner } from './components/MaintenanceBanner';
 
 function LandingShell() {
-  const activeId = useActiveSection();
+  const { activeId, navigateToSection } = useActiveSection();
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [downloadOpen, setDownloadOpen] = useState(false);
@@ -59,9 +61,10 @@ function LandingShell() {
 
   const {
     banners,
-    featuredBanner,
     isLive: isLiveBanners,
   } = useActiveBanners();
+
+  const { config: systemConfig } = useSystemConfig();
 
   const latestVersion = versionInfo?.latestVersion || undefined;
 
@@ -90,18 +93,25 @@ function LandingShell() {
 
   return (
     <div className="min-h-screen pk-canvas-bg">
-      <SectionRail activeId={activeId} />
-      <Navbar activeId={activeId} onDownloadClick={() => setDownloadOpen(true)} />
-      <main>
-        {/* 01: Hero Hook, Live Rate-Up Event Pill & Visual Showcase */}
+      <SectionRail activeId={activeId} onNavigate={navigateToSection} />
+      <Navbar
+        activeId={activeId}
+        onNavigate={navigateToSection}
+        onDownloadClick={() => setDownloadOpen(true)}
+      />
+      <MaintenanceBanner config={systemConfig} />
+      <main className="xl:pr-14 2xl:pr-0">
+        {/* 01: Hero Hook & Visual Showcase */}
         <HeroSection
           onDownloadClick={() => setDownloadOpen(true)}
           onGalleryClick={openGallery}
           latestVersion={latestVersion}
-          featuredBanner={featuredBanner}
         />
         {/* 02: Core Gameplay — Time Sight & Instant Timeline, 4 Modes & 7 Ranks, Fair Play */}
-        <CombatArenaDeck onOpenLegal={openLegal} />
+        <CombatArenaDeck
+          onOpenLegal={openLegal}
+          enableTopUpStore={systemConfig ? systemConfig.enableTopUpStore && !systemConfig.maintenanceMode : true}
+        />
         {/* 03: The 7 Playable Units (Concise Introduction Showcase + Slayer Dual-Class) */}
         <ClassesRosterSection
           units={ROSTER_UNITS}
@@ -115,6 +125,8 @@ function LandingShell() {
         <ChroniclesSection
           banners={banners}
           isLiveBanners={isLiveBanners}
+          enableGachaSummons={systemConfig ? systemConfig.enableGachaSummons && !systemConfig.maintenanceMode : true}
+          releaseHistory={versionInfo?.releaseHistory ?? []}
           onInspectUnit={inspectUnit}
           onDownloadClick={() => setDownloadOpen(true)}
         />
@@ -125,7 +137,7 @@ function LandingShell() {
           latestVersion={latestVersion}
         />
       </main>
-      <Footer onOpenLegal={openLegal} />
+      <Footer onOpenLegal={openLegal} onNavigate={navigateToSection} />
       <GalleryModal
         open={galleryOpen}
         initialIndex={galleryIndex}

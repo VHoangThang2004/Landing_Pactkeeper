@@ -26,9 +26,10 @@ type CombatTab = 'timeline' | 'modes' | 'fairness';
 
 interface CombatArenaDeckProps {
   onOpenLegal: (doc: LegalDocId) => void;
+  enableTopUpStore?: boolean;
 }
 
-export function CombatArenaDeck({ onOpenLegal }: CombatArenaDeckProps) {
+export function CombatArenaDeck({ onOpenLegal, enableTopUpStore = true }: CombatArenaDeckProps) {
   const { lang, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<CombatTab>('timeline');
   const [selectedRankIdx, setSelectedRankIdx] = useState(3);
@@ -133,38 +134,40 @@ export function CombatArenaDeck({ onOpenLegal }: CombatArenaDeckProps) {
               className="space-y-6"
             >
               <p
-                className="text-sm sm:text-base leading-relaxed max-w-3xl"
+                className="text-sm sm:text-base pk-prose-copy"
                 style={{ color: 'var(--color-text-secondary)' }}
               >
                 {t.timeline.subtitle}
               </p>
 
-              <div className="grid md:grid-cols-3 gap-5">
+              <div className="grid md:grid-cols-3 gap-5 items-stretch">
                 {t.timeline.pillars.map((pillar, i) => {
                   const Icon = pillarIcons[i];
                   return (
                     <Card key={pillar.title} variant="default" padding={5} width="100%">
-                      <div
-                        className="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5"
-                        style={{
-                          backgroundColor: 'var(--color-accent-muted)',
-                          color: 'var(--color-icon-accent)',
-                        }}
-                      >
-                        <Icon className="w-5 h-5" />
+                      <div className="h-full flex flex-col">
+                        <div
+                          className="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5 shrink-0"
+                          style={{
+                            backgroundColor: 'var(--color-accent-muted)',
+                            color: 'var(--color-icon-accent)',
+                          }}
+                        >
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <h3
+                          className="font-display font-bold text-base sm:text-lg mb-2"
+                          style={{ color: 'var(--color-text-primary)' }}
+                        >
+                          {pillar.title}
+                        </h3>
+                        <p
+                          className="text-sm leading-relaxed flex-1"
+                          style={{ color: 'var(--color-text-secondary)' }}
+                        >
+                          {pillar.desc}
+                        </p>
                       </div>
-                      <h3
-                        className="font-display font-bold text-base sm:text-lg mb-1.5"
-                        style={{ color: 'var(--color-text-primary)' }}
-                      >
-                        {pillar.title}
-                      </h3>
-                      <p
-                        className="text-sm leading-relaxed"
-                        style={{ color: 'var(--color-text-secondary)' }}
-                      >
-                        {pillar.desc}
-                      </p>
                     </Card>
                   );
                 })}
@@ -181,35 +184,44 @@ export function CombatArenaDeck({ onOpenLegal }: CombatArenaDeckProps) {
               transition={{ duration: 0.24 }}
               className="space-y-8"
             >
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <p
+                className="text-sm sm:text-base pk-prose-copy"
+                style={{ color: 'var(--color-text-secondary)' }}
+              >
+                {t.modes.subtitle}
+              </p>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
                 {t.modes.list.map((mode, idx) => {
                   const Icon = modeIcons[idx];
                   return (
                     <Card key={mode.name} variant="default" padding={5} width="100%">
-                      <div className="flex items-center justify-between gap-2 mb-4">
-                        <div
-                          className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-                          style={{
-                            backgroundColor: 'var(--color-accent-muted)',
-                            color: 'var(--color-icon-accent)',
-                          }}
-                        >
-                          <Icon className="w-5 h-5" />
+                      <div className="h-full flex flex-col">
+                        <div className="flex items-center justify-between gap-2 mb-4">
+                          <div
+                            className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                            style={{
+                              backgroundColor: 'var(--color-accent-muted)',
+                              color: 'var(--color-icon-accent)',
+                            }}
+                          >
+                            <Icon className="w-5 h-5" />
+                          </div>
+                          <Badge variant="neutral" label={mode.tag} />
                         </div>
-                        <Badge variant="neutral" label={mode.tag} />
+                        <h3
+                          className="font-display font-bold text-base sm:text-lg mb-2"
+                          style={{ color: 'var(--color-text-primary)' }}
+                        >
+                          {mode.name}
+                        </h3>
+                        <p
+                          className="text-sm leading-relaxed flex-1"
+                          style={{ color: 'var(--color-text-secondary)' }}
+                        >
+                          {mode.desc}
+                        </p>
                       </div>
-                      <h3
-                        className="font-display font-bold text-lg mb-2"
-                        style={{ color: 'var(--color-text-primary)' }}
-                      >
-                        {mode.name}
-                      </h3>
-                      <p
-                        className="text-sm leading-relaxed"
-                        style={{ color: 'var(--color-text-secondary)' }}
-                      >
-                        {mode.desc}
-                      </p>
                     </Card>
                   );
                 })}
@@ -291,32 +303,41 @@ export function CombatArenaDeck({ onOpenLegal }: CombatArenaDeckProps) {
               transition={{ duration: 0.24 }}
               className="space-y-6"
             >
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <p
+                className="text-sm sm:text-base pk-prose-copy"
+                style={{ color: 'var(--color-text-secondary)' }}
+              >
+                {t.fairness.subtitle}
+              </p>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
                 {t.fairness.cards.map((card, i) => {
                   const Icon = fairnessIcons[i];
                   return (
                     <Card key={card.title} variant="default" padding={5} width="100%">
-                      <div
-                        className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
-                        style={{
-                          backgroundColor: 'var(--color-success-muted)',
-                          color: 'var(--color-icon-success)',
-                        }}
-                      >
-                        <Icon className="w-5 h-5" />
+                      <div className="h-full flex flex-col">
+                        <div
+                          className="w-11 h-11 rounded-xl flex items-center justify-center mb-4 shrink-0"
+                          style={{
+                            backgroundColor: 'var(--color-success-muted)',
+                            color: 'var(--color-icon-success)',
+                          }}
+                        >
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <h3
+                          className="font-display font-bold text-base sm:text-lg mb-2"
+                          style={{ color: 'var(--color-text-primary)' }}
+                        >
+                          {card.title}
+                        </h3>
+                        <p
+                          className="text-sm leading-relaxed flex-1"
+                          style={{ color: 'var(--color-text-secondary)' }}
+                        >
+                          {card.desc}
+                        </p>
                       </div>
-                      <h3
-                        className="font-display font-bold text-base sm:text-lg mb-2"
-                        style={{ color: 'var(--color-text-primary)' }}
-                      >
-                        {card.title}
-                      </h3>
-                      <p
-                        className="text-sm leading-relaxed"
-                        style={{ color: 'var(--color-text-secondary)' }}
-                      >
-                        {card.desc}
-                      </p>
                     </Card>
                   );
                 })}
@@ -337,7 +358,12 @@ export function CombatArenaDeck({ onOpenLegal }: CombatArenaDeckProps) {
                     icon={<ShieldCheck className="w-3.5 h-3.5" />}
                     label={t.fairness.policyBtn}
                   />
-                  {topupUrl ? (
+                  {!enableTopUpStore ? (
+                    <Badge
+                      variant="yellow"
+                      label={lang === 'vi' ? 'Cổng Nạp Tạm Bảo Trì' : 'Top-Up Temporarily Paused'}
+                    />
+                  ) : topupUrl ? (
                     <Button
                       variant="secondary"
                       size="sm"

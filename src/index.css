@@ -22,10 +22,20 @@
     background-color: var(--color-background-body);
     color: var(--color-text-primary);
     font-family: "Be Vietnam Pro", "Plus Jakarta Sans", Inter, system-ui, -apple-system, sans-serif;
-    line-height: 1.6;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   * {
@@ -153,9 +163,10 @@
   }
 
   .pk-eyebrow {
+    display: inline-block;
     font-family: var(--font-family-code);
     color: var(--color-text-accent);
-    letter-spacing: 0.2em;
+    letter-spacing: 0.16em;
     font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -165,7 +176,14 @@
     font-family: var(--font-family-heading);
     color: var(--color-text-primary);
     letter-spacing: -0.02em;
-    line-height: 1.2;
+    line-height: 1.22;
+    text-wrap: balance;
+  }
+
+  .pk-prose-copy {
+    max-width: 64ch;
+    line-height: 1.68;
+    text-wrap: pretty;
   }
 
   .pk-text-muted {

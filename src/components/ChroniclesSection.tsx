@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Calendar, Flame, Newspaper, X } from 'lucide-react';
 import { Badge } from '@astryxdesign/core/Badge';
@@ -11,6 +11,7 @@ import {
   type ChronicleCategory,
 } from '../data/chronicles';
 import type { ActiveGachaBanner } from '../hooks/useActiveBanners';
+import type { GameVersionReleaseEntry } from '../hooks/useGameVersion';
 import { useLanguage } from '../i18n/LanguageContext';
 import { BannerSpotlight } from './BannerSpotlight';
 
@@ -20,8 +21,63 @@ type FilterTab = 'all' | ChronicleCategory;
 interface ChroniclesSectionProps {
   banners: ActiveGachaBanner[];
   isLiveBanners: boolean;
+  enableGachaSummons?: boolean;
+  releaseHistory?: GameVersionReleaseEntry[];
   onInspectUnit: (unitId: string) => void;
   onDownloadClick: () => void;
+}
+
+const MAX_LIVE_PATCH_ARTICLES = 5;
+
+function toIsoDate(iso?: string): string {
+  if (!iso) return new Date().toISOString().slice(0, 10);
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return iso.slice(0, 10);
+  return parsed.toISOString().slice(0, 10);
+}
+
+function buildLivePatchArticles(history: GameVersionReleaseEntry[]): ChronicleArticle[] {
+  return history.slice(0, MAX_LIVE_PATCH_ARTICLES).map((entry, idx) => {
+    const rawLines = (entry.patchNotes ?? '')
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+    const summaryText =
+      rawLines.find((line) => !line.toLowerCase().startsWith('patch v')) ??
+      rawLines[0] ??
+      `Official release build v${entry.version} for Windows PC.`;
+
+    const bodyLinesEn =
+      rawLines.length > 0
+        ? rawLines
+        : [`Official release build v${entry.version} published for Windows PC.`];
+    const bodyLinesVi =
+      rawLines.length > 0
+        ? rawLines
+        : [`Phiên bản phát hành chính thức v${entry.version} dành cho Windows PC.`];
+
+    return {
+      id: `live-release-${entry.version}`,
+      category: 'patch',
+      date: toIsoDate(entry.releasedAtUtc),
+      featured: idx === 0,
+      isLive: true,
+      image: idx === 0 ? '/assets/showcase/Background_Image_MainMenu.png' : '/assets/showcase/chapter4.png',
+      title: {
+        en: idx === 0 ? `Latest Release v${entry.version} — Patch Notes` : `Release v${entry.version} — Patch Notes`,
+        vi: idx === 0 ? `Bản Phát Hành Mới Nhất v${entry.version} — Ghi Chú Cập Nhật` : `Phiên Bản v${entry.version} — Ghi Chú Cập Nhật`,
+      },
+      summary: {
+        en: summaryText,
+        vi: summaryText,
+      },
+      body: {
+        en: bodyLinesEn,
+        vi: bodyLinesVi,
+      },
+    };
+  });
 }
 
 const CATEGORY_LABELS: Record<FilterTab, { en: string; vi: string }> = {
@@ -40,6 +96,8 @@ const CATEGORY_BADGE_VARIANT: Record<ChronicleCategory, 'yellow' | 'info' | 'suc
 export function ChroniclesSection({
   banners,
   isLiveBanners,
+  enableGachaSummons = true,
+  releaseHistory = [],
   onInspectUnit,
   onDownloadClick,
 }: ChroniclesSectionProps) {
@@ -49,12 +107,19 @@ export function ChroniclesSection({
   const [featuredIdx, setFeaturedIdx] = useState(0);
   const [readingArticle, setReadingArticle] = useState<ChronicleArticle | null>(null);
 
-  const featuredList = CHRONICLES.filter((c) => c.featured);
+  const articles = useMemo(() => {
+    if (releaseHistory.length === 0) return CHRONICLES;
+    const livePatches = buildLivePatchArticles(releaseHistory);
+    const nonPatchStatic = CHRONICLES.filter((c) => c.category !== 'patch');
+    return [...livePatches, ...nonPatchStatic];
+  }, [releaseHistory]);
+
+  const featuredList = articles.filter((c) => c.featured);
   const filteredList =
-    activeTab === 'all' ? CHRONICLES : CHRONICLES.filter((c) => c.category === activeTab);
+    activeTab === 'all' ? articles : articles.filter((c) => c.category === activeTab);
 
   useEffect(() => {
-    if (hubMode !== 'news') return;
+    if (hubMode !== 'news' || featuredList.length <= 1) return;
     const timer = window.setInterval(() => {
       setFeaturedIdx((prev) => (prev + 1) % featuredList.length);
     }, 5200);
@@ -70,7 +135,7 @@ export function ChroniclesSection({
     return () => window.removeEventListener('keydown', onKey);
   }, [readingArticle]);
 
-  const activeFeatured = featuredList[featuredIdx] ?? CHRONICLES[0];
+  const activeFeatured = featuredList[featuredIdx % Math.max(1, featuredList.length)] ?? articles[0];
 
   const modeTabs: { id: HubMode; icon: typeof Flame; label: { en: string; vi: string } }[] = [
     {
@@ -113,6 +178,18 @@ export function ChroniclesSection({
                   ? 'Tin Tức & Bản Cập Nhật Mới'
                   : 'Latest News & Patch Dispatches'}
             </h2>
+            {hubMode === 'banners' && !enableGachaSummons && (
+              <div className="mt-2.5">
+                <Badge
+                  variant="yellow"
+                  label={
+                    lang === 'vi'
+                      ? 'Triệu hồi Gacha đang tạm dừng bảo trì'
+                      : 'Gacha Summons Temporarily Paused for Maintenance'
+                  }
+                />
+              </div>
+            )}
           </div>
 
           <div
@@ -184,7 +261,7 @@ export function ChroniclesSection({
               <div className="lg:col-span-6">
                 <div
                   onClick={() => setReadingArticle(activeFeatured)}
-                  className="group relative h-full min-h-[360px] rounded-2xl overflow-hidden pk-crest-frame cursor-pointer flex flex-col justify-end"
+                  className="group relative h-[380px] lg:h-[468px] rounded-2xl overflow-hidden pk-crest-frame cursor-pointer flex flex-col justify-end"
                 >
                   <AnimatePresence mode="sync">
                     <motion.img
@@ -283,58 +360,63 @@ export function ChroniclesSection({
                 </div>
 
                 <Card variant="default" padding={5} width="100%">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activeTab}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.2 }}
-                      className="divide-y"
-                      style={{ borderColor: 'var(--color-border)' }}
-                    >
-                      {filteredList.map((article) => (
-                        <button
-                          key={article.id}
-                          type="button"
-                          onClick={() => setReadingArticle(article)}
-                          className="group w-full py-4 first:pt-1 last:pb-1 text-left flex items-center justify-between gap-4 cursor-pointer"
-                        >
-                          <div className="min-w-0 space-y-1.5">
-                            <div className="flex items-center gap-2.5 flex-wrap">
-                              <Badge
-                                variant={CATEGORY_BADGE_VARIANT[article.category]}
-                                label={CATEGORY_LABELS[article.category][lang]}
-                              />
-                              <span
-                                className="text-xs font-mono"
+                  <div className="max-h-[372px] overflow-y-auto pr-2">
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={activeTab}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2 }}
+                        className="divide-y"
+                        style={{ borderColor: 'var(--color-border)' }}
+                      >
+                        {filteredList.map((article) => (
+                          <button
+                            key={article.id}
+                            type="button"
+                            onClick={() => setReadingArticle(article)}
+                            className="group w-full py-3.5 first:pt-1 last:pb-1 text-left flex items-center justify-between gap-4 cursor-pointer"
+                          >
+                            <div className="min-w-0 space-y-1.5">
+                              <div className="flex items-center gap-2.5 flex-wrap">
+                                <Badge
+                                  variant={CATEGORY_BADGE_VARIANT[article.category]}
+                                  label={CATEGORY_LABELS[article.category][lang]}
+                                />
+                                {article.isLive && (
+                                  <Badge variant="success" label="LIVE" />
+                                )}
+                                <span
+                                  className="text-xs font-mono"
+                                  style={{ color: 'var(--color-text-secondary)' }}
+                                >
+                                  {article.date}
+                                </span>
+                              </div>
+                              <div
+                                className="font-semibold text-sm sm:text-base truncate group-hover:underline"
+                                style={{ color: 'var(--color-text-primary)' }}
+                              >
+                                {article.title[lang]}
+                              </div>
+                              <p
+                                className="text-xs line-clamp-1"
                                 style={{ color: 'var(--color-text-secondary)' }}
                               >
-                                {article.date}
-                              </span>
+                                {article.summary[lang]}
+                              </p>
                             </div>
-                            <div
-                              className="font-semibold text-sm sm:text-base truncate group-hover:underline"
-                              style={{ color: 'var(--color-text-primary)' }}
-                            >
-                              {article.title[lang]}
-                            </div>
-                            <p
-                              className="text-xs line-clamp-1"
-                              style={{ color: 'var(--color-text-secondary)' }}
-                            >
-                              {article.summary[lang]}
-                            </p>
-                          </div>
 
-                          <ArrowRight
-                            className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-1"
-                            style={{ color: 'var(--color-icon-accent)' }}
-                          />
-                        </button>
-                      ))}
-                    </motion.div>
-                  </AnimatePresence>
+                            <ArrowRight
+                              className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-1"
+                              style={{ color: 'var(--color-icon-accent)' }}
+                            />
+                          </button>
+                        ))}
+                      </motion.div>
+                    </AnimatePresence>
+                  </div>
                 </Card>
               </div>
             </motion.div>

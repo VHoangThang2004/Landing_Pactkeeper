@@ -6,9 +6,10 @@ import { SECTION_NODES } from './SectionRail';
 
 interface FooterProps {
   onOpenLegal: (doc: LegalDocId) => void;
+  onNavigate: (id: string) => void;
 }
 
-export function Footer({ onOpenLegal }: FooterProps) {
+export function Footer({ onOpenLegal, onNavigate }: FooterProps) {
   const { lang, t } = useLanguage();
 
   const legalLinks: { id: LegalDocId; href: string; label: string }[] = [
@@ -26,7 +27,7 @@ export function Footer({ onOpenLegal }: FooterProps) {
       }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-12 gap-8 pb-8">
+        <div className="grid md:grid-cols-12 gap-8 pb-8 items-start">
           <div className="md:col-span-5 space-y-3">
             <div className="flex items-center gap-3">
               <img
@@ -42,13 +43,13 @@ export function Footer({ onOpenLegal }: FooterProps) {
               </div>
             </div>
             <p
-              className="text-sm max-w-sm leading-relaxed"
+              className="text-sm max-w-md leading-relaxed"
               style={{ color: 'var(--color-text-secondary)' }}
             >
               {t.footer.tagline}
             </p>
             <p
-              className="text-xs max-w-sm leading-relaxed opacity-80"
+              className="text-xs max-w-md leading-relaxed opacity-80"
               style={{ color: 'var(--color-text-secondary)' }}
             >
               {t.footer.healthNotice}
@@ -56,13 +57,13 @@ export function Footer({ onOpenLegal }: FooterProps) {
           </div>
 
           <div
-            className="md:col-span-7 space-y-2 text-xs sm:text-sm md:text-right"
+            className="md:col-span-7 space-y-2 text-xs sm:text-sm md:text-right md:pt-1"
             style={{ color: 'var(--color-text-secondary)' }}
           >
             <p className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>
               {t.footer.capstone}
             </p>
-            <p>{t.footer.team}</p>
+            <p className="leading-relaxed">{t.footer.team}</p>
             <p className="opacity-80">{t.footer.supervisor}</p>
           </div>
         </div>
@@ -77,7 +78,15 @@ export function Footer({ onOpenLegal }: FooterProps) {
             <p>{t.footer.rights}</p>
             <div className="flex flex-wrap items-center justify-center gap-5 font-medium">
               {SECTION_NODES.map((node) => (
-                <a key={node.id} href={`#${node.id}`} className="hover:underline">
+                <a
+                  key={node.id}
+                  href={`#${node.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(node.id);
+                  }}
+                  className="hover:underline"
+                >
                   {node.label[lang]}
                 </a>
               ))}

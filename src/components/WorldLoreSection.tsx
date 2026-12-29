@@ -128,7 +128,7 @@ export function WorldLoreSection() {
               </div>
 
               {/* 5 Interactive Chapter Timeline Nodes */}
-              <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+              <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-stretch">
                 {STORY_CHAPTERS.map((ch, idx) => {
                   const selected = idx === chapterIdx;
                   return (
@@ -136,7 +136,7 @@ export function WorldLoreSection() {
                       key={ch.id}
                       type="button"
                       onClick={() => setChapterIdx(idx)}
-                      className="p-4 rounded-xl text-left transition-all cursor-pointer"
+                      className="p-4 rounded-xl text-left flex flex-col justify-between h-full transition-all cursor-pointer"
                       style={{
                         backgroundColor: selected
                           ? 'var(--color-accent-muted)'
@@ -232,7 +232,7 @@ export function WorldLoreSection() {
               </div>
 
               {/* Right Codex Detail Pane */}
-              <div className="lg:col-span-7">
+              <div className="lg:col-span-7 flex">
                 <Card variant="default" padding={6} width="100%">
                   <div className="space-y-4">
                     <div className="flex items-center gap-4">
