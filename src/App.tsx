@@ -17,6 +17,7 @@ import { useGameVersion } from './hooks/useGameVersion';
 import { useActiveBanners } from './hooks/useActiveBanners';
 import { useSystemConfig } from './hooks/useSystemConfig';
 import { MaintenanceBanner } from './components/MaintenanceBanner';
+import { TacticalGridSpotlight, TimeSightScrollBar } from './components/MotionPrimitives';
 
 function LandingShell() {
   const { activeId, navigateToSection } = useActiveSection();
@@ -92,7 +93,9 @@ function LandingShell() {
   }, []);
 
   return (
-    <div className="min-h-screen pk-canvas-bg">
+    <div className="min-h-screen pk-canvas-bg relative">
+      <TacticalGridSpotlight />
+      <TimeSightScrollBar />
       <SectionRail activeId={activeId} onNavigate={navigateToSection} />
       <Navbar
         activeId={activeId}

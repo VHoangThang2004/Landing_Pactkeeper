@@ -21,10 +21,12 @@ export interface ClassKitData {
 export interface UnitRosterItem {
   uId: number;
   id: string;
+  characterName: string;
   name: LocalizedText;
   role: LocalizedText;
   shortTag: LocalizedText;
   summary: LocalizedText;
+  portrait: string;
   sprite: string;
   accentColor: string;
   starter: boolean;
@@ -158,10 +160,12 @@ export const CLASS_META: Record<
 export interface UnitVisualMeta {
   uId: number;
   id: string;
+  characterName: string;
   name: LocalizedText;
   role: LocalizedText;
   shortTag: LocalizedText;
   summary: LocalizedText;
+  portrait: string;
   sprite: string;
   accentColor: string;
   starter: boolean;
@@ -177,13 +181,15 @@ export const UNIT_VISUAL_META: Record<number, UnitVisualMeta> = {
   1: {
     uId: 1,
     id: 'assassin',
-    name: { en: 'Assassin', vi: 'Sát Thủ (Assassin)' },
+    characterName: 'Vess',
+    name: { en: 'Vess · Assassin', vi: 'Vess · Sát Thủ' },
     role: { en: 'High-Speed Burst Striker', vi: 'Sát thương dồn tốc độ cao' },
-    shortTag: { en: 'Burst', vi: 'Sát thủ' },
+    shortTag: { en: 'Assassin', vi: 'Sát thủ' },
     summary: {
-      en: 'An agile flanker who leaps across the battlefield in L-shaped bounds to slip behind defenses and strike exposed targets.',
-      vi: 'Tướng cơ động chuyên nhảy chữ L vượt tuyến, luồn ra sau đội hình địch để kết liễu mục tiêu yếu máu.',
+      en: 'An agile shadow flanker who leaps across the battlefield in L-shaped bounds to slip behind defenses and strike exposed targets.',
+      vi: 'Sát thủ bóng đêm cơ động chuyên nhảy chữ L vượt tuyến, luồn ra sau đội hình địch để kết liễu mục tiêu yếu máu.',
     },
+    portrait: '/assets/units/portraits/Vess.png',
     sprite: '/assets/units/assassin.png',
     accentColor: '#A855F7',
     starter: true,
@@ -199,13 +205,15 @@ export const UNIT_VISUAL_META: Record<number, UnitVisualMeta> = {
   2: {
     uId: 2,
     id: 'tank',
-    name: { en: 'Tank (Paladin)', vi: 'Đỡ Đòn (Paladin)' },
+    characterName: 'Osric',
+    name: { en: 'Osric · Paladin', vi: 'Osric · Đỡ Đòn' },
     role: { en: 'Frontline Protector', vi: 'Lá chắn tuyến đầu' },
-    shortTag: { en: 'Frontline', vi: 'Tuyến đầu' },
+    shortTag: { en: 'Tank', vi: 'Đỡ đòn' },
     summary: {
-      en: 'The stalwart anchor of your squad, built to absorb heavy bursts and swap positions with vulnerable allies in danger.',
-      vi: 'Lá chắn vững chắc giữ nhịp tuyến đầu, chống chịu sát thương lớn và hoán đổi vị trí để bảo vệ đồng đội.',
+      en: 'The stalwart iron anchor of your squad, built to absorb heavy bursts and swap positions with vulnerable allies in danger.',
+      vi: 'Lá chắn thép vững chắc giữ nhịp tuyến đầu, chống chịu sát thương lớn và hoán đổi vị trí để bảo vệ đồng đội.',
     },
+    portrait: '/assets/units/portraits/PaladinOsric.png',
     sprite: '/assets/units/paladin.png',
     accentColor: '#3B82F6',
     starter: true,
@@ -221,13 +229,15 @@ export const UNIT_VISUAL_META: Record<number, UnitVisualMeta> = {
   3: {
     uId: 3,
     id: 'warrior',
-    name: { en: 'Warrior (Viking)', vi: 'Chiến Binh (Viking)' },
+    characterName: 'Ulf',
+    name: { en: 'Ulf · Viking', vi: 'Ulf · Chiến Binh' },
     role: { en: 'Combo Bruiser & Displacer', vi: 'Đấu sĩ tạo combo đẩy lùi' },
-    shortTag: { en: 'Bruiser', vi: 'Đấu sĩ' },
+    shortTag: { en: 'Warrior', vi: 'Chiến binh' },
     summary: {
-      en: 'A relentless frontline fighter who builds momentum on the move and shoves foes straight into allied kill zones.',
+      en: 'A relentless frontline raider who builds momentum on the move and shoves foes straight into allied kill zones.',
       vi: 'Chiến binh tuyến giữa dũng mãnh, tích lực sau mỗi bước tiến và đẩy kẻ địch vào vùng dứt điểm của cả đội.',
     },
+    portrait: '/assets/units/portraits/VikingUlf.png',
     sprite: '/assets/units/viking.png',
     accentColor: '#EF4444',
     starter: true,
@@ -243,13 +253,15 @@ export const UNIT_VISUAL_META: Record<number, UnitVisualMeta> = {
   4: {
     uId: 4,
     id: 'archer',
-    name: { en: 'Archer', vi: 'Xạ Thủ (Archer)' },
+    characterName: 'Tamsin',
+    name: { en: 'Tamsin · Archer', vi: 'Tamsin · Xạ Thủ' },
     role: { en: 'Long-Range Marksman', vi: 'Sát thương tầm xa chính xác' },
-    shortTag: { en: 'Marksman', vi: 'Tầm xa' },
+    shortTag: { en: 'Archer', vi: 'Xạ thủ' },
     summary: {
-      en: 'A sharp-eyed marksman who glides diagonally to hold distance, punishing enemies from afar with escalating precision.',
-      vi: 'Xạ thủ di chuyển chéo linh hoạt để giữ khoảng cách an toàn, cấu rỉa và tung phát bắn xuyên phá từ tầm xa.',
+      en: 'A sharp-eyed crossbow marksman who glides diagonally to hold distance, punishing enemies from afar with escalating precision.',
+      vi: 'Xạ thủ nỏ di chuyển chéo linh hoạt để giữ khoảng cách an toàn, cấu rỉa và tung phát bắn xuyên phá từ tầm xa.',
     },
+    portrait: '/assets/units/portraits/ArcherTamsin.png',
     sprite: '/assets/units/crossbowman.png',
     accentColor: '#F59E0B',
     starter: true,
@@ -265,13 +277,15 @@ export const UNIT_VISUAL_META: Record<number, UnitVisualMeta> = {
   5: {
     uId: 5,
     id: 'physician',
-    name: { en: 'Physician', vi: 'Y Sư (Physician)' },
+    characterName: 'Corvin',
+    name: { en: 'Corvin · Physician', vi: 'Corvin · Y Sư' },
     role: { en: 'Tactical Healer & Tempo Control', vi: 'Hồi máu & điều phối nhịp độ' },
-    shortTag: { en: 'Support', vi: 'Hỗ trợ' },
+    shortTag: { en: 'Physician', vi: 'Y sư' },
     summary: {
-      en: 'The tactical lifeline of the squad, sustaining allies across a wide support zone and accelerating teammates into immediate action.',
+      en: 'The tactical plague-doctor lifeline of the squad, sustaining allies across a wide support zone and accelerating teammates into immediate action.',
       vi: 'Điểm tựa hồi phục trên diện rộng, giữ sinh lực cho đồng đội và đẩy nhanh lượt hành động để lật ngược thế cờ.',
     },
+    portrait: '/assets/units/portraits/DocCorvin.png',
     sprite: '/assets/units/physician.png',
     accentColor: '#10B981',
     starter: true,
@@ -287,13 +301,15 @@ export const UNIT_VISUAL_META: Record<number, UnitVisualMeta> = {
   6: {
     uId: 6,
     id: 'druid',
-    name: { en: 'Druid', vi: 'Pháp Sư Rừng (Druid)' },
+    characterName: 'Elowen',
+    name: { en: 'Elowen · Druid', vi: 'Elowen · Pháp Sư Rừng' },
     role: { en: 'Area Control & Displacement', vi: 'Khống chế vùng & kéo mục tiêu' },
-    shortTag: { en: 'Control', vi: 'Khống chế' },
+    shortTag: { en: 'Druid', vi: 'Pháp sư rừng' },
     summary: {
-      en: 'A battlefield disruptor who yanks enemies out of formation and sweeps multiple foes at once with nature magic.',
-      vi: 'Bậc thầy phá đội hình đối thủ bằng kỹ năng kéo mục tiêu từ xa và quét sạch nhiều kẻ địch trong một đòn.',
+      en: 'A masked woodland mystic who yanks enemies out of formation and sweeps multiple foes at once with nature magic.',
+      vi: 'Pháp sư rừng sâu mang mặt nạ cổ, chuyên kéo mục tiêu từ xa để phá đội hình địch và quét sạch nhiều kẻ địch trong một đòn.',
     },
+    portrait: '/assets/units/portraits/Elowen.png',
     sprite: '/assets/units/druid.png',
     accentColor: '#22C55E',
     starter: false,
@@ -313,7 +329,8 @@ export const UNIT_VISUAL_META: Record<number, UnitVisualMeta> = {
   7: {
     uId: 7,
     id: 'slayer',
-    name: { en: 'Slayer', vi: 'Cuồng Chiến (Slayer)' },
+    characterName: 'Rook',
+    name: { en: 'Rook · Slayer', vi: 'Rook · Cuồng Chiến' },
     role: {
       en: 'Dual-Class Berserker (Warrior / Tank)',
       vi: 'Cuồng Chiến Đa Hệ (Warrior / Tank)',
@@ -323,13 +340,14 @@ export const UNIT_VISUAL_META: Record<number, UnitVisualMeta> = {
       en: 'The first Dual-Class unit in Pactkeeper, switching seamlessly between Warrior and Tank styles while growing deadlier every time he is struck.',
       vi: 'Vị tướng Đa Hệ đầu tiên của Pactkeeper, linh hoạt giữa lối đánh Warrior và Tank, càng chịu đòn càng hồi phục và bùng nổ sức mạnh.',
     },
+    portrait: '/assets/units/portraits/Rook.png',
     sprite: '/assets/units/slayer.png',
     accentColor: '#F43F5E',
     starter: false,
     classIds: [3, 2],
     unlockHint: {
-      en: 'Rate-Up Banner · Gacha',
-      vi: 'Banner Rate-Up · Gacha',
+      en: 'Gacha Rate-Up',
+      vi: 'Gacha Rate-Up',
     },
     passive: {
       name: 'The Berserker',
@@ -346,10 +364,12 @@ export const ROSTER_UNITS: UnitRosterItem[] = Object.values(UNIT_VISUAL_META)
   .map((meta) => ({
     uId: meta.uId,
     id: meta.id,
+    characterName: meta.characterName,
     name: meta.name,
     role: meta.role,
     shortTag: meta.shortTag,
     summary: meta.summary,
+    portrait: meta.portrait,
     sprite: meta.sprite,
     accentColor: meta.accentColor,
     starter: meta.starter,
@@ -390,40 +410,40 @@ export const HERO_SLIDES = [
     src: '/assets/banners/slayer_promo.png',
     tag: 'RATE-UP EVENT',
     caption: {
-      en: 'Slay em all! — Limited Rate-Up Banner for Slayer',
-      vi: 'Slay em all! — Sự Kiện Triệu Hồi Rate-Up Tướng Slayer',
+      en: 'Slay em all! — Limited Rate-Up Banner for Rook (Slayer)',
+      vi: 'Slay em all! — Sự Kiện Triệu Hồi Rate-Up Tướng Rook (Slayer)',
     },
   },
   {
     src: '/assets/story/bg_c0_pactkeeper_awaken.png',
-    tag: 'CHAPTER 0',
+    tag: 'PROLOGUE',
     caption: {
-      en: 'Awakening of Time Sight — Forge the Pact',
-      vi: 'Thức Tỉnh Thời Nhãn — Lập Giao Ước Thần Linh',
+      en: 'Awakening of Time Sight — Forge the Forbidden Pact',
+      vi: 'Thức Tỉnh Thời Nhãn — Lập Giao Ước Thời Gian',
     },
   },
   {
     src: '/assets/story/bg_c0_heavenly_eye.png',
     tag: 'TIME SIGHT',
     caption: {
-      en: 'The Heavenly Eye — Freeze Time at Every Paused Instant',
+      en: 'The Heavenly Eye — Halt Time at Every Paused Instant',
       vi: 'Thiên Nhãn — Đóng Băng Thời Gian Ở Từng Paused Instant',
     },
   },
   {
     src: '/assets/story/bg_c0_reinhardt_briefing.png',
-    tag: 'CHAPTER 1',
+    tag: 'CHAPTER 0–1',
     caption: {
-      en: "Commander Reinhardt's Tactical Briefing",
-      vi: 'Huấn Luyện Chiến Thuật Cùng Chỉ Huy Reinhardt',
+      en: "Commander Reinhardt's Tactical Drills & Story Map",
+      vi: 'Huấn Luyện Chiến Thuật Cùng Chỉ Huy Reinhardt & Bản Đồ Chiến Dịch',
     },
   },
   {
     src: '/assets/showcase/chapter3.png',
     tag: 'CHAPTER 3',
     caption: {
-      en: "The Forest Pact — Unifier's Trial",
-      vi: 'Giao Ước Rừng Sâu — Thử Thách Thống Nhất',
+      en: "The Forest Pact — Elowen & the Unifier's Trial",
+      vi: 'Giao Ước Rừng Sâu — Thử Thách Của Elowen & Người Thống Nhất',
     },
   },
   {
@@ -441,55 +461,60 @@ export const STORY_CHAPTERS = [
     id: 'c0',
     chapterId: 0,
     tag: 'Chapter 0',
+    stagesLabel: { en: '15 Stages', vi: '15 Màn' },
     title: { en: 'The Covenant of Time', vi: 'Giao Ước Thời Gian' },
     image: '/assets/story/bg_c0_pactkeeper_awaken.png',
     summary: {
-      en: 'Amid the endless war of the Divine Eye Realm, orphan Varek forges a sacred pact with the Gods and awakens Time Sight — freezing battle at every Paused Instant to command his squad with precision.',
-      vi: 'Giữa chiến tranh triền miên của Divine Eye Realm, chàng mồ côi Varek lập giao ước với Thần linh và thức tỉnh Time Sight — đóng băng chiến trường tại mỗi Paused Instant để điều binh chuẩn xác.',
+      en: 'Open with a 4-slide animated Prologue as your ambushed squad makes a pact with the Heavenly Eye. Name your Pactkeeper and master 12 bite-sized tactical puzzles plus 3 guided menu lessons (Gacha, Lineup, and Equipment) on the new Story Map.',
+      vi: 'Khởi đầu bằng đoạn Prologue 4 cảnh hoạt ảnh khi đội quân của bạn bị phục kích và lập giao ước với Thiên Nhãn. Tự đặt tên Pactkeeper và chinh phục 12 màn puzzle chiến thuật cùng 3 bài học menu (Gacha, Đội hình, Trang bị) trên Bản đồ Chiến dịch mới.',
     },
   },
   {
     id: 'c1',
     chapterId: 1,
     tag: 'Chapter 1',
+    stagesLabel: { en: '5 Battles', vi: '5 Trận Chiến' },
     title: { en: 'The Iron Wall', vi: 'Bức Tường Sắt' },
     image: '/assets/story/bg_c0_reinhardt_briefing.png',
     summary: {
-      en: 'Commander Reinhardt drills Varek in frontline Guard! swaps, diagonal Archer calibration, and multi-unit Focus Fire kill zones.',
-      vi: 'Chỉ huy Reinhardt huấn luyện Varek kỹ thuật hoán đổi Guard! tuyến đầu, căn góc bắn chéo của Archer và combo nhiều tướng dồn sát thương.',
+      en: 'Commander Reinhardt leads you through 5 escalating Story Map battles — from The Red Eye and Hold the Line to Pick Your Team and the final Iron Wall Exam — drilling Guard! swaps, diagonal Archer calibration, and Focus Fire.',
+      vi: 'Chỉ huy Reinhardt dẫn dắt bạn qua 5 trận chiến liên hoàn trên Story Map — từ The Red Eye, Hold the Line, Pick Your Team đến bài thi tốt nghiệp The Iron Wall — rèn luyện hoán đổi Guard!, căn góc bắn chéo và dồn sát thương.',
     },
   },
   {
     id: 'c2',
     chapterId: 2,
     tag: 'Chapter 2',
+    stagesLabel: { en: '2 Battles', vi: '2 Trận Chiến' },
     title: { en: 'Long Reach in the Mire', vi: 'Tầm Đánh Vượt Đầm Lầy' },
     image: '/assets/story/bg_c0_ambush.png',
     summary: {
-      en: 'Master Physician’s Half-Instant Triage! step-transfer and reach-boosting Trinkets to out-range heavily armored sentinels.',
-      vi: 'Làm chủ kỹ năng Half-Instant Triage! của Y Sư cùng các trang bị Trinket mở rộng tầm đánh để vượt qua tuyến phòng thủ giáp nặng.',
+      en: 'Master Corvin’s Half-Instant Triage! step-transfer and reach-boosting Trinkets across two tactical mire encounters to out-range heavily armored sentinels.',
+      vi: 'Làm chủ kỹ năng Half-Instant Triage! của Y Sư Corvin cùng các trang bị Trinket mở rộng tầm đánh qua hai trận đầm lầy để vượt qua tuyến phòng thủ giáp nặng.',
     },
   },
   {
     id: 'c3',
     chapterId: 3,
     tag: 'Chapter 3',
+    stagesLabel: { en: '2 Battles', vi: '2 Trận Chiến' },
     title: { en: 'The Forest Pact', vi: 'Giao Ước Rừng Sâu' },
     image: '/assets/showcase/chapter3.png',
     summary: {
-      en: "Unleash the Druid's Pull! + Nature's Force cleave and execute a single-instant lethal combo against the Corrupt Tactician.",
-      vi: 'Giải phóng combo Pull! + đánh lan Nature’s Force của Druid và thực hiện pha dứt điểm trong 1 Instant hạ gục Corrupt Tactician.',
+      en: "Unleash Elowen's Pull! + Nature's Force cleave across two woodland trials and execute a single-instant lethal combo against the Corrupt Tactician.",
+      vi: 'Giải phóng combo Pull! + đánh lan Nature’s Force của Druid Elowen qua hai thử thách rừng sâu và tung pha dứt điểm trong 1 Instant hạ gục Corrupt Tactician.',
     },
   },
   {
     id: 'c4',
     chapterId: 4,
     tag: 'Chapter 4',
+    stagesLabel: { en: 'Boss Stage', vi: 'Màn Boss' },
     title: { en: 'Throne of the Eclipse', vi: 'Ngai Vàng Nhật Thực' },
     image: '/assets/showcase/chapter4.png',
     summary: {
-      en: 'Confront the Slayer Sovereign flanked by his Royal Guard Paladin and Shadow Flanker Assassin. Counter his Hot Blooded lifesteal with Push! and ranged spacing before Anger triggers Fury.',
-      vi: 'Đối đầu Slayer Sovereign cùng Hộ Vệ Paladin và Sát Thủ cánh. Khắc chế nội tại The Berserker bằng kỹ năng đẩy lùi Push! và giữ khoảng cách tầm xa trước khi Anger kích hoạt trạng thái Fury.',
+      en: 'Confront the Sovereign of the Broken Pact flanked by a Royal Guard Paladin and Shadow Flanker Assassin. Counter Rook’s Hot Blooded lifesteal with Push! and ranged spacing before Anger triggers permanent ×2 Fury.',
+      vi: 'Đối đầu Sovereign of the Broken Pact cùng Hộ Vệ Paladin và Sát Thủ cánh. Khắc chế nội tại The Berserker của Rook bằng kỹ năng đẩy lùi Push! và giữ khoảng cách tầm xa trước khi Anger kích hoạt trạng thái Fury ×2 vĩnh viễn.',
     },
   },
 ];

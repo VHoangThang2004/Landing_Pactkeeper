@@ -21,6 +21,7 @@ import { Card } from '@astryxdesign/core/Card';
 import { RANK_TIERS } from '../data/gameData';
 import type { LegalDocId } from '../data/legalPolicies';
 import { useLanguage } from '../i18n/LanguageContext';
+import { RevealBlock } from './MotionPrimitives';
 
 type CombatTab = 'timeline' | 'modes' | 'fairness';
 
@@ -69,12 +70,12 @@ export function CombatArenaDeck({ onOpenLegal, enableTopUpStore = true }: Combat
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header + Single-Row Non-Wrapping Segmented Deck Tabs */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
+        <RevealBlock className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
           <div className="min-w-0 flex-1">
             <span className="pk-eyebrow">
               02 · {lang === 'vi' ? 'CƠ CHẾ & ĐẤU TRƯỜNG' : 'COMBAT & ARENA DECK'}
             </span>
-            <h2 className="pk-section-title font-bold text-3xl sm:text-4xl mt-2">
+            <h2 className="pk-section-title font-bold text-2xl sm:text-3xl lg:whitespace-nowrap mt-2">
               {activeTab === 'timeline'
                 ? t.timeline.title
                 : activeTab === 'modes'
@@ -121,7 +122,7 @@ export function CombatArenaDeck({ onOpenLegal, enableTopUpStore = true }: Combat
               );
             })}
           </div>
-        </div>
+        </RevealBlock>
 
         <AnimatePresence mode="wait">
           {activeTab === 'timeline' && (
@@ -144,31 +145,32 @@ export function CombatArenaDeck({ onOpenLegal, enableTopUpStore = true }: Combat
                 {t.timeline.pillars.map((pillar, i) => {
                   const Icon = pillarIcons[i];
                   return (
-                    <Card key={pillar.title} variant="default" padding={5} width="100%">
-                      <div className="h-full flex flex-col">
-                        <div
-                          className="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5 shrink-0"
-                          style={{
-                            backgroundColor: 'var(--color-accent-muted)',
-                            color: 'var(--color-icon-accent)',
-                          }}
-                        >
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        <h3
-                          className="font-display font-bold text-base sm:text-lg mb-2"
-                          style={{ color: 'var(--color-text-primary)' }}
-                        >
-                          {pillar.title}
-                        </h3>
-                        <p
-                          className="text-sm leading-relaxed flex-1"
-                          style={{ color: 'var(--color-text-secondary)' }}
-                        >
-                          {pillar.desc}
-                        </p>
+                    <div
+                      key={pillar.title}
+                      className="pk-card pk-glow-card p-5 h-full flex flex-col"
+                    >
+                      <div
+                        className="w-10 h-10 rounded-xl flex items-center justify-center mb-3.5 shrink-0"
+                        style={{
+                          backgroundColor: 'var(--color-accent-muted)',
+                          color: 'var(--color-icon-accent)',
+                        }}
+                      >
+                        <Icon className="w-5 h-5" />
                       </div>
-                    </Card>
+                      <h3
+                        className="font-display font-bold text-base sm:text-lg mb-2"
+                        style={{ color: 'var(--color-text-primary)' }}
+                      >
+                        {pillar.title}
+                      </h3>
+                      <p
+                        className="text-sm leading-relaxed flex-1"
+                        style={{ color: 'var(--color-text-secondary)' }}
+                      >
+                        {pillar.desc}
+                      </p>
+                    </div>
                   );
                 })}
               </div>
@@ -246,25 +248,51 @@ export function CombatArenaDeck({ onOpenLegal, enableTopUpStore = true }: Combat
                   />
                 </div>
 
+                {/* Animated Glowing Rank Progression Track */}
+                <div
+                  className="hidden lg:block relative h-1.5 rounded-full mb-5 overflow-hidden"
+                  style={{ backgroundColor: 'var(--color-background-surface)' }}
+                >
+                  <motion.div
+                    className="h-full rounded-full"
+                    animate={{
+                      width: `${((selectedRankIdx + 1) / RANK_TIERS.length) * 100}%`,
+                    }}
+                    transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+                    style={{
+                      background: `linear-gradient(90deg, #94A3B8 0%, ${RANK_TIERS[selectedRankIdx].color} 100%)`,
+                      boxShadow: `0 0 12px ${RANK_TIERS[selectedRankIdx].color}88`,
+                    }}
+                  />
+                </div>
+
                 <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
                   {RANK_TIERS.map((tier, idx) => {
                     const selected = idx === selectedRankIdx;
+                    const reached = idx <= selectedRankIdx;
                     return (
-                      <button
+                      <motion.button
                         key={tier.name}
                         type="button"
+                        whileHover={{ y: -3 }}
+                        whileTap={{ scale: 0.97 }}
                         onClick={() => setSelectedRankIdx(idx)}
-                        className="rounded-xl p-4 text-center flex flex-col items-center justify-between transition-all cursor-pointer"
+                        className="rounded-xl p-4 text-center flex flex-col items-center justify-between transition-colors cursor-pointer"
                         style={{
                           backgroundColor: selected
                             ? 'var(--color-accent-muted)'
                             : 'var(--color-background-surface)',
                           border: selected
-                            ? '1px solid var(--color-accent)'
-                            : '1px solid var(--color-border)',
+                            ? `1px solid ${tier.color}`
+                            : reached
+                              ? '1px solid var(--color-border-emphasized)'
+                              : '1px solid var(--color-border)',
+                          boxShadow: selected ? `0 10px 24px -10px ${tier.color}66` : 'none',
                         }}
                       >
-                        <div
+                        <motion.div
+                          animate={{ scale: selected ? 1.12 : 1 }}
+                          transition={{ type: 'spring', stiffness: 420, damping: 22 }}
                           className="w-10 h-10 rounded-full flex items-center justify-center font-display font-black text-sm border-2 mb-3"
                           style={{
                             borderColor: tier.color,
@@ -273,7 +301,7 @@ export function CombatArenaDeck({ onOpenLegal, enableTopUpStore = true }: Combat
                           }}
                         >
                           {tier.badge}
-                        </div>
+                        </motion.div>
                         <div
                           className="font-bold text-xs sm:text-sm leading-tight"
                           style={{ color: 'var(--color-text-primary)' }}
@@ -286,7 +314,7 @@ export function CombatArenaDeck({ onOpenLegal, enableTopUpStore = true }: Combat
                         >
                           {tier.lp}
                         </div>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>

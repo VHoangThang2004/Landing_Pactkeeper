@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Clock, Download, Flame, Gem, ShieldCheck, Sparkles, Swords } from 'lucide-react';
+import { Clock, Flame, Gem, ShieldCheck, Sparkles } from 'lucide-react';
 import { Badge } from '@astryxdesign/core/Badge';
-import { Button } from '@astryxdesign/core/Button';
 import type { ActiveGachaBanner } from '../hooks/useActiveBanners';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface BannerSpotlightProps {
   banners: ActiveGachaBanner[];
   isLive: boolean;
-  onInspectUnit: (unitId: string) => void;
-  onDownloadClick: () => void;
+  onInspectUnit?: (unitId: string) => void;
+  onDownloadClick?: () => void;
 }
 
 function formatRemainingTime(
@@ -58,8 +57,6 @@ function formatDateRange(
 export function BannerSpotlight({
   banners,
   isLive,
-  onInspectUnit,
-  onDownloadClick,
 }: BannerSpotlightProps) {
   const { lang } = useLanguage();
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -81,7 +78,11 @@ export function BannerSpotlight({
     <div id="events" className="space-y-5">
       {/* Banner Selector Strip when multiple banners are active */}
       {banners.length > 1 && (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div
+          className={`grid gap-3 ${
+            banners.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'
+          }`}
+        >
           {banners.map((b, idx) => {
             const selected = idx === safeIdx;
             return (
@@ -212,19 +213,19 @@ export function BannerSpotlight({
             </div>
           </div>
 
-          {/* Right: Structured Rules, Drop Rates & CTAs */}
-          <div className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-between gap-5">
+          {/* Right: Structured Rules & Metrics (Vertically Balanced) */}
+          <div className="lg:col-span-5 p-6 sm:p-7 flex flex-col justify-center">
             <div className="space-y-4">
               <div>
                 <p
-                  className="text-sm leading-relaxed"
-                  style={{ color: 'var(--color-text-secondary)' }}
+                  className="text-sm sm:text-base font-medium leading-relaxed"
+                  style={{ color: 'var(--color-text-primary)' }}
                 >
                   {active.description}
                 </p>
                 {dateRange && (
                   <p
-                    className="text-xs font-mono mt-2"
+                    className="text-xs font-mono mt-1.5"
                     style={{ color: 'var(--color-text-accent)' }}
                   >
                     {lang === 'vi' ? 'Thời gian mở: ' : 'Event Window: '}
@@ -233,68 +234,27 @@ export function BannerSpotlight({
                 )}
               </div>
 
-              {active.featuredItems.length > 0 ? (
-                <div
-                  className="rounded-xl p-4 space-y-2.5"
-                  style={{
-                    backgroundColor: 'var(--color-accent-muted)',
-                    border: '1px solid var(--color-border-emphasized)',
-                  }}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className="text-xs font-mono font-bold uppercase tracking-wider"
-                      style={{ color: 'var(--color-text-accent)' }}
-                    >
-                      {lang === 'vi' ? 'Tỷ Lệ Tăng Cường (Rate-Up)' : 'Featured Rate-Up'}
-                    </span>
-                    <Badge
-                      variant="yellow"
-                      label={`${active.totalFeaturedRatePercent}% TOTAL`}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    {active.featuredItems.map((item) => (
-                      <div
-                        key={`${item.type}-${item.definitionId}-${item.classId}`}
-                        className="flex items-center justify-between text-xs"
-                      >
-                        <span
-                          className="font-semibold"
-                          style={{ color: 'var(--color-text-primary)' }}
-                        >
-                          {item.label}
-                          {item.classLabel ? ` · ${item.classLabel}` : ''}
-                        </span>
-                        <span
-                          className="font-mono font-bold"
-                          style={{ color: 'var(--color-text-accent)' }}
-                        >
-                          {item.dropRatePercent}%
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div
-                  className="rounded-xl p-4 text-xs leading-relaxed"
-                  style={{
-                    backgroundColor: 'var(--color-background-surface)',
-                    border: '1px solid var(--color-border)',
-                    color: 'var(--color-text-secondary)',
-                  }}
-                >
-                  {lang === 'vi'
-                    ? 'Bao gồm toàn bộ các tướng hiện có (Assassin, Tank, Warrior, Archer, Physician, Druid, Slayer) cùng hệ thống vũ khí & trinket. Vật phẩm trùng tự động quy đổi sang Gem.'
-                    : 'Includes all available units (Assassin, Tank, Warrior, Archer, Physician, Druid, Slayer) plus weapons & trinkets. Duplicate pulls automatically convert into Gems.'}
-                </div>
-              )}
+              <div
+                className="rounded-xl p-4 text-xs sm:text-sm leading-relaxed"
+                style={{
+                  backgroundColor: 'var(--color-background-surface)',
+                  border: '1px solid var(--color-border)',
+                  color: 'var(--color-text-secondary)',
+                }}
+              >
+                {active.isLimited
+                  ? lang === 'vi'
+                    ? 'Tăng tỷ lệ triệu hồi tướng Đa Hệ Rook (Slayer — Warrior & Tank) kèm hiệu ứng mở phong bì thư. Vật phẩm trùng tự động quy đổi sang Gem và bộ đếm Pity lưu riêng theo từng người chơi.'
+                    : 'Boosts summon odds for Dual-Class Rook (Slayer — Warrior & Tank styles) with animated mailbox envelope reveals. Duplicate pulls convert into Gems with an individual pity counter.'
+                  : lang === 'vi'
+                    ? 'Bao gồm trọn bộ 7 nhân vật (Vess, Osric, Ulf, Tamsin, Corvin, Elowen, Rook) cùng hệ thống vũ khí & trinket (tối đa 5 bản sao). Vật phẩm trùng tự động quy đổi sang Gem.'
+                    : 'Includes all 7 named units (Vess, Osric, Ulf, Tamsin, Corvin, Elowen, Rook) plus weapons & trinkets (up to 5 copies). Duplicate pulls automatically convert into Gems.'}
+              </div>
 
               {/* Pull Cost & Pity Metrics */}
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-3 items-stretch">
                 <div
-                  className="rounded-xl p-3"
+                  className="rounded-xl p-3.5 flex flex-col justify-between"
                   style={{
                     backgroundColor: 'var(--color-background-surface)',
                     border: '1px solid var(--color-border)',
@@ -307,16 +267,24 @@ export function BannerSpotlight({
                     <Gem className="w-3.5 h-3.5" style={{ color: 'var(--color-icon-info)' }} />
                     {lang === 'vi' ? 'Chi Phí Quay' : 'Summon Cost'}
                   </div>
-                  <div
-                    className="text-xs sm:text-sm font-mono font-bold mt-1"
-                    style={{ color: 'var(--color-text-primary)' }}
-                  >
-                    {active.singlePrice ?? 160} / {active.tenPrice ?? 1500} Gems
+                  <div className="mt-1.5">
+                    <div
+                      className="text-xs sm:text-sm font-mono font-bold"
+                      style={{ color: 'var(--color-text-primary)' }}
+                    >
+                      {active.singlePrice ?? 160} / {active.tenPrice ?? 1500} Gems
+                    </div>
+                    <div
+                      className="text-[10px] mt-0.5 leading-snug"
+                      style={{ color: 'var(--color-text-secondary)' }}
+                    >
+                      {lang === 'vi' ? '1 lượt đơn / gói 10 lượt' : 'Single pull / 10-pull bundle'}
+                    </div>
                   </div>
                 </div>
 
                 <div
-                  className="rounded-xl p-3"
+                  className="rounded-xl p-3.5 flex flex-col justify-between"
                   style={{
                     backgroundColor: 'var(--color-background-surface)',
                     border: '1px solid var(--color-border)',
@@ -332,50 +300,34 @@ export function BannerSpotlight({
                     />
                     {lang === 'vi' ? 'Bảo Hiểm (Pity)' : 'Pity Guarantee'}
                   </div>
-                  <div
-                    className="text-xs sm:text-sm font-mono font-bold mt-1"
-                    style={{ color: 'var(--color-text-primary)' }}
-                  >
-                    {active.pityThreshold
-                      ? lang === 'vi'
-                        ? `${active.pityThreshold} Lượt Quay`
-                        : `${active.pityThreshold} Pulls`
-                      : lang === 'vi'
-                        ? 'Tiêu Chuẩn'
-                        : 'Standard'}
+                  <div className="mt-1.5">
+                    <div
+                      className="text-xs sm:text-sm font-mono font-bold"
+                      style={{ color: 'var(--color-text-primary)' }}
+                    >
+                      {active.pityThreshold
+                        ? lang === 'vi'
+                          ? `${active.pityThreshold} Lượt · 1 Tướng`
+                          : `${active.pityThreshold} Pulls · 1 Unit`
+                        : lang === 'vi'
+                          ? 'Tiêu Chuẩn'
+                          : 'Standard'}
+                    </div>
+                    <div
+                      className="text-[10px] mt-0.5 leading-snug"
+                      style={{ color: 'var(--color-text-secondary)' }}
+                    >
+                      {active.isLimited
+                        ? lang === 'vi'
+                          ? 'Lệch Rate-Up → chắc chắn trúng kế tiếp'
+                          : 'Miss Rate-Up → next unit is Rate-Up'
+                        : lang === 'vi'
+                          ? 'Đảm bảo 1 tướng theo tỷ lệ banner'
+                          : 'Guaranteed unit following banner odds'}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-
-            {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              {active.featuredUnitId ? (
-                <div className="pk-primary-cta">
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => onInspectUnit(active.featuredUnitId!)}
-                    icon={<Swords className="w-4 h-4" />}
-                    label={lang === 'vi' ? 'Xem Chi Tiết Slayer' : 'Inspect Slayer Kit'}
-                  />
-                </div>
-              ) : (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => onInspectUnit('slayer')}
-                  icon={<Swords className="w-4 h-4" />}
-                  label={lang === 'vi' ? 'Xem Tướng Slayer' : 'View Slayer'}
-                />
-              )}
-              <Button
-                variant={active.featuredUnitId ? 'secondary' : 'primary'}
-                size="sm"
-                onClick={onDownloadClick}
-                icon={<Download className="w-4 h-4" />}
-                label={lang === 'vi' ? 'Tải Game Để Quay' : 'Play & Summon'}
-              />
             </div>
           </div>
         </div>

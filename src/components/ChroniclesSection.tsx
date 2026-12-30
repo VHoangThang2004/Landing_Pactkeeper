@@ -14,6 +14,7 @@ import type { ActiveGachaBanner } from '../hooks/useActiveBanners';
 import type { GameVersionReleaseEntry } from '../hooks/useGameVersion';
 import { useLanguage } from '../i18n/LanguageContext';
 import { BannerSpotlight } from './BannerSpotlight';
+import { RevealBlock } from './MotionPrimitives';
 
 type HubMode = 'banners' | 'news';
 type FilterTab = 'all' | ChronicleCategory;
@@ -164,7 +165,7 @@ export function ChroniclesSection({
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Editorial Header + Clear 2-Mode Switcher */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
+        <RevealBlock className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
           <div className="min-w-0 flex-1">
             <span className="pk-eyebrow">
               05 · {lang === 'vi' ? 'SỰ KIỆN & BẢN TIN' : 'EVENTS & DISPATCHES'}
@@ -230,7 +231,7 @@ export function ChroniclesSection({
               );
             })}
           </div>
-        </div>
+        </RevealBlock>
 
         <AnimatePresence mode="wait">
           {hubMode === 'banners' ? (
