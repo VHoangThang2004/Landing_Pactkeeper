@@ -151,7 +151,7 @@ jobs:
 
           READY=0
           for i in $(seq 1 5); do
-            HTTP_ROOT=$(curl -sS -o /tmp/root.html -w "%{http_code}" "$TARGET_URL/" || echo "000")
+            HTTP_ROOT=$(curl -sSL -o /tmp/root.html -w "%{http_code}" "$TARGET_URL/" || echo "000")
             if [ "$HTTP_ROOT" = "200" ] && grep -q 'id="root"' /tmp/root.html; then
               echo "-> GET / returned HTTP 200 with SPA root container (attempt $i)."
               READY=1
@@ -166,14 +166,14 @@ jobs:
             exit 1
           fi
 
-          HTTP_SPA=$(curl -sS -o /dev/null -w "%{http_code}" "$TARGET_URL/legal/terms" || echo "000")
+          HTTP_SPA=$(curl -sSL -o /dev/null -w "%{http_code}" "$TARGET_URL/legal/terms" || echo "000")
           if [ "$HTTP_SPA" != "200" ]; then
             echo "::error::SPA fallback route (/legal/terms) returned HTTP $HTTP_SPA (expected 200)."
             exit 1
           fi
           echo "-> GET /legal/terms returned HTTP 200 (SPA rewrite verified)."
 
-          HTTP_API=$(curl -sS --max-time 10 -o /dev/null -w "%{http_code}" "$TARGET_URL/api/system/version" || echo "000")
+          HTTP_API=$(curl -sSL --max-time 10 -o /dev/null -w "%{http_code}" "$TARGET_URL/api/system/version" || echo "000")
           if [ "$HTTP_API" = "200" ]; then
             echo "-> GET /api/system/version returned HTTP 200 (API proxy verified)."
           else
