@@ -27,6 +27,7 @@ dist-ssr/
 # Deployment & Local Tooling
 .vercel/
 .netlify/
+vercel.json
 
 # Logs
 *.log
