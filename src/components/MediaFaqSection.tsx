@@ -1,13 +1,16 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import {
-  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Download,
   Expand,
   HelpCircle,
   Images,
   LogIn,
+  Minus,
   Monitor,
+  Plus,
   Rocket,
   Swords,
 } from 'lucide-react';
@@ -16,6 +19,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Card } from '@astryxdesign/core/Card';
 import { HERO_SLIDES } from '../data/gameData';
 import { useLanguage } from '../i18n/LanguageContext';
+import { MagneticWrap, RevealBlock } from './MotionPrimitives';
 
 interface MediaFaqSectionProps {
   onDownloadClick: () => void;
@@ -28,7 +32,24 @@ type HubTab = 'gallery' | 'quickstart' | 'faq';
 export function MediaFaqSection({ onDownloadClick, onGalleryClick, latestVersion }: MediaFaqSectionProps) {
   const { lang, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<HubTab>('quickstart');
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+
+  const faqCount = t.faq.items.length;
+
+  useEffect(() => {
+    if (activeTab !== 'faq' || openFaq === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenFaq(null);
+      } else if (e.key === 'ArrowRight') {
+        setOpenFaq((prev) => (prev === null ? 0 : (prev + 1) % faqCount));
+      } else if (e.key === 'ArrowLeft') {
+        setOpenFaq((prev) => (prev === null ? 0 : (prev - 1 + faqCount) % faqCount));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeTab, openFaq, faqCount]);
 
   const stepIcons = [Download, LogIn, Swords];
 
@@ -56,7 +77,7 @@ export function MediaFaqSection({ onDownloadClick, onGalleryClick, latestVersion
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header + 3 Hub Tabs */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
+        <RevealBlock className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
           <div>
             <span className="pk-eyebrow">
               06 · {lang === 'vi' ? 'THƯ VIỆN, CẤU HÌNH & HỎI ĐÁP' : 'MEDIA, SPECS & FAQ'}
@@ -68,7 +89,9 @@ export function MediaFaqSection({ onDownloadClick, onGalleryClick, latestVersion
                   : 'In-Game Media & Art Gallery'
                 : activeTab === 'quickstart'
                   ? t.howItWorks.title
-                  : t.faq.title}
+                  : lang === 'vi'
+                    ? 'Câu Hỏi Thường Gặp'
+                    : 'Frequently Asked Questions'}
             </h2>
           </div>
 
@@ -110,7 +133,7 @@ export function MediaFaqSection({ onDownloadClick, onGalleryClick, latestVersion
               );
             })}
           </div>
-        </div>
+        </RevealBlock>
 
         <AnimatePresence mode="wait">
           {activeTab === 'gallery' && (
@@ -122,33 +145,44 @@ export function MediaFaqSection({ onDownloadClick, onGalleryClick, latestVersion
               transition={{ duration: 0.24 }}
               className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"
             >
-              {HERO_SLIDES.map((slide, idx) => (
-                <button
-                  key={slide.src}
-                  type="button"
-                  onClick={() => onGalleryClick(idx)}
-                  className="group relative rounded-2xl overflow-hidden pk-card text-left cursor-pointer"
-                >
-                  <div className="relative aspect-[16/10] bg-[#070A14] overflow-hidden">
-                    <img
-                      src={slide.src}
-                      alt={slide.caption[lang]}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#070A14]/85 via-transparent to-transparent" />
-                    <div className="absolute top-3 left-3">
-                      <Badge variant="yellow" label={slide.tag} />
+              {HERO_SLIDES.map((slide, idx) => {
+                const isLead = idx === 0;
+                return (
+                  <motion.button
+                    key={slide.src}
+                    type="button"
+                    whileHover={{ y: -4 }}
+                    transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+                    onClick={() => onGalleryClick(idx)}
+                    className={`group relative rounded-2xl overflow-hidden pk-card pk-glow-card text-left cursor-pointer ${
+                      isLead ? 'sm:col-span-2 lg:col-span-2' : ''
+                    }`}
+                  >
+                    <div
+                      className={`relative bg-[#070A14] overflow-hidden ${
+                        isLead ? 'aspect-[16/9] lg:h-full lg:min-h-[260px]' : 'aspect-[16/10]'
+                      }`}
+                    >
+                      <img
+                        src={slide.src}
+                        alt={slide.caption[lang]}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#070A14]/85 via-transparent to-transparent" />
+                      <div className="absolute top-3 left-3">
+                        <Badge variant="yellow" label={slide.tag} />
+                      </div>
+                      <span className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-black/65 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Expand className="w-4 h-4" />
+                      </span>
+                      <p className="absolute bottom-3 inset-x-4 text-sm font-bold text-white truncate">
+                        {slide.caption[lang]}
+                      </p>
                     </div>
-                    <span className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-black/65 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Expand className="w-4 h-4" />
-                    </span>
-                    <p className="absolute bottom-3 inset-x-4 text-sm font-bold text-white truncate">
-                      {slide.caption[lang]}
-                    </p>
-                  </div>
-                </button>
-              ))}
+                  </motion.button>
+                );
+              })}
             </motion.div>
           )}
 
@@ -251,51 +285,185 @@ export function MediaFaqSection({ onDownloadClick, onGalleryClick, latestVersion
           )}
 
           {activeTab === 'faq' && (
-            <motion.div
-              key="faq"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.24 }}
-              className="max-w-3xl mx-auto space-y-3"
-            >
-              {t.faq.items.map((item, idx) => {
-                const isOpen = openFaq === idx;
-                return (
-                  <div key={item.q} className="pk-card overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
-                    >
-                      <span
-                        className="font-semibold text-sm sm:text-base"
-                        style={{ color: 'var(--color-text-primary)' }}
-                      >
-                        {item.q}
-                      </span>
-                      <ChevronDown
-                        className={`w-5 h-5 shrink-0 transition-transform ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                        style={{ color: 'var(--color-icon-accent)' }}
-                      />
-                    </button>
-                    {isOpen && (
+            <LayoutGroup id="pk-faq-spotlight">
+              <motion.div
+                key="faq"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24 }}
+                className="relative"
+              >
+                {/* Fixed 2-Column Grid — Layout Never Shifts */}
+                <div className="grid md:grid-cols-2 gap-4">
+                  {t.faq.items.map((item, idx) => {
+                    const isSelected = openFaq === idx;
+                    const isDimmed = openFaq !== null && !isSelected;
+                    return (
                       <div
-                        className="px-5 pb-4 pt-3 text-sm leading-relaxed"
+                        key={item.q}
+                        className={`relative transition-all duration-200 ${
+                          isDimmed ? 'opacity-30 blur-[1px]' : 'opacity-100'
+                        }`}
+                      >
+                        {isSelected ? (
+                          /* Invisible height-preserving placeholder while card morphs to overlay */
+                          <div className="invisible pointer-events-none" aria-hidden="true">
+                            <Card variant="default" padding={5} width="100%">
+                              <div className="w-full flex items-center justify-between gap-4">
+                                <span className="font-display font-bold text-base leading-snug">
+                                  {item.q}
+                                </span>
+                                <span className="w-8 h-8 shrink-0" />
+                              </div>
+                            </Card>
+                          </div>
+                        ) : (
+                          <motion.div
+                            layoutId={`pk-faq-card-${idx}`}
+                            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                            style={{ borderRadius: 16 }}
+                          >
+                            <Card variant="default" padding={5} width="100%">
+                              <button
+                                type="button"
+                                onClick={() => setOpenFaq(idx)}
+                                className="w-full text-left flex items-center justify-between gap-4 cursor-pointer focus:outline-none"
+                              >
+                                <span
+                                  className="font-display font-bold text-base leading-snug"
+                                  style={{ color: 'var(--color-text-primary)' }}
+                                >
+                                  {item.q}
+                                </span>
+                                <motion.span
+                                  layoutId={`pk-faq-icon-${idx}`}
+                                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                                  className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                                  style={{
+                                    backgroundColor: 'var(--color-background-surface)',
+                                    color: 'var(--color-icon-accent)',
+                                  }}
+                                >
+                                  <Plus className="w-4 h-4" />
+                                </motion.span>
+                              </button>
+                            </Card>
+                          </motion.div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Focused Answer Overlay — Morphs From & Back To Clicked Question Card */}
+                <AnimatePresence>
+                  {openFaq !== null && t.faq.items[openFaq] && (
+                    <motion.div
+                      key="faq-backdrop"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.18 }}
+                      onClick={() => setOpenFaq(null)}
+                      className="absolute inset-0 z-20 flex items-center justify-center p-2 sm:p-4"
+                    >
+                      <motion.div
+                        layoutId={`pk-faq-card-${openFaq}`}
+                        transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-full max-w-2xl rounded-2xl p-6 shadow-2xl overflow-hidden"
                         style={{
-                          borderTop: '1px solid var(--color-border)',
-                          color: 'var(--color-text-secondary)',
+                          backgroundColor: 'var(--color-background-card)',
+                          border: '1px solid var(--color-accent)',
+                          borderRadius: 16,
                         }}
                       >
-                        {item.a}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </motion.div>
+                        <button
+                          type="button"
+                          onClick={() => setOpenFaq(null)}
+                          className="w-full text-left flex items-start justify-between gap-4 cursor-pointer focus:outline-none"
+                        >
+                          <div className="space-y-1">
+                            <span
+                              className="font-mono text-[11px] font-bold uppercase tracking-wider block"
+                              style={{ color: 'var(--color-text-accent)' }}
+                            >
+                              FAQ · 0{openFaq + 1} / 0{t.faq.items.length}
+                            </span>
+                            <h3
+                              className="font-display font-bold text-lg sm:text-xl leading-snug"
+                              style={{ color: 'var(--color-text-primary)' }}
+                            >
+                              {t.faq.items[openFaq].q}
+                            </h3>
+                          </div>
+                          <motion.span
+                            layoutId={`pk-faq-icon-${openFaq}`}
+                            initial={{ rotate: -90 }}
+                            animate={{ rotate: 0 }}
+                            exit={{ rotate: 90 }}
+                            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                            aria-label={lang === 'vi' ? 'Thu gọn' : 'Collapse'}
+                            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                            style={{
+                              backgroundColor: 'var(--color-accent)',
+                              color: 'var(--color-on-accent)',
+                            }}
+                          >
+                            <Minus className="w-4 h-4" />
+                          </motion.span>
+                        </button>
+                        <motion.p
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 4 }}
+                          transition={{ duration: 0.18, delay: 0.06 }}
+                          className="mt-4 pt-4 text-sm sm:text-base leading-relaxed"
+                          style={{
+                            borderTop: '1px solid var(--color-border)',
+                            color: 'var(--color-text-secondary)',
+                          }}
+                        >
+                          {t.faq.items[openFaq].a}
+                        </motion.p>
+                        <div className="mt-4 pt-3 flex items-center justify-between gap-2 text-[11px] font-mono" style={{ borderTop: '1px solid var(--color-border)', color: 'var(--color-text-secondary)' }}>
+                          <span>{lang === 'vi' ? 'ESC để đóng · ← / → đổi câu' : 'ESC to close · ← / → switch'}</span>
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              aria-label={lang === 'vi' ? 'Câu trước' : 'Previous question'}
+                              onClick={() => setOpenFaq((openFaq - 1 + faqCount) % faqCount)}
+                              className="w-7 h-7 rounded-md flex items-center justify-center cursor-pointer focus:outline-none"
+                              style={{
+                                backgroundColor: 'var(--color-background-surface)',
+                                border: '1px solid var(--color-border)',
+                                color: 'var(--color-text-primary)',
+                              }}
+                            >
+                              <ChevronLeft className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={lang === 'vi' ? 'Câu tiếp theo' : 'Next question'}
+                              onClick={() => setOpenFaq((openFaq + 1) % faqCount)}
+                              className="w-7 h-7 rounded-md flex items-center justify-center cursor-pointer focus:outline-none"
+                              style={{
+                                backgroundColor: 'var(--color-background-surface)',
+                                border: '1px solid var(--color-border)',
+                                color: 'var(--color-text-primary)',
+                              }}
+                            >
+                              <ChevronRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+            </LayoutGroup>
           )}
         </AnimatePresence>
 
@@ -328,20 +496,24 @@ export function MediaFaqSection({ onDownloadClick, onGalleryClick, latestVersion
             >
               {t.finalCta.subtitle}
             </p>
-            <div className="mt-7 flex justify-center pk-primary-cta">
-              <Button
-                variant="primary"
-                size="lg"
-                onClick={onDownloadClick}
-                icon={<Download className="w-5 h-5" />}
-                label={
-                  latestVersion
-                    ? lang === 'vi'
-                      ? `Tải Pactkeeper v${latestVersion} Ngay`
-                      : `Download Pactkeeper v${latestVersion}`
-                    : t.finalCta.btn
-                }
-              />
+            <div className="mt-7 flex justify-center">
+              <MagneticWrap>
+                <div className="pk-primary-cta pk-cta-sweep">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    onClick={onDownloadClick}
+                    icon={<Download className="w-5 h-5" />}
+                    label={
+                      latestVersion
+                        ? lang === 'vi'
+                          ? `Tải Pactkeeper v${latestVersion} Ngay`
+                          : `Download Pactkeeper v${latestVersion}`
+                        : t.finalCta.btn
+                    }
+                  />
+                </div>
+              </MagneticWrap>
             </div>
           </div>
         </div>

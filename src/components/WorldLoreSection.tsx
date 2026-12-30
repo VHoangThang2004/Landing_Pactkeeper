@@ -6,6 +6,7 @@ import { Card } from '@astryxdesign/core/Card';
 import { STORY_CHAPTERS } from '../data/gameData';
 import { LORE_CODEX } from '../data/chronicles';
 import { useLanguage } from '../i18n/LanguageContext';
+import { RevealBlock } from './MotionPrimitives';
 
 type WorldTab = 'chapters' | 'codex';
 
@@ -29,7 +30,7 @@ export function WorldLoreSection() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header + 2 Mode Tabs */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10">
+        <RevealBlock className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10">
           <div>
             <span className="pk-eyebrow">04 · {t.story.eyebrow}</span>
             <h2 className="pk-section-title font-bold text-3xl sm:text-4xl mt-2">
@@ -86,7 +87,7 @@ export function WorldLoreSection() {
               );
             })}
           </div>
-        </div>
+        </RevealBlock>
 
         <AnimatePresence mode="wait">
           {worldTab === 'chapters' ? (
@@ -117,7 +118,10 @@ export function WorldLoreSection() {
                 <div className="absolute inset-0 bg-gradient-to-r from-[#070A14]/85 via-transparent to-transparent" />
 
                 <div className="relative z-10 p-6 sm:p-10 max-w-2xl space-y-3">
-                  <Badge variant="yellow" label={activeChapter.tag} />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="yellow" label={activeChapter.tag} />
+                    <Badge variant="neutral" label={activeChapter.stagesLabel[lang]} />
+                  </div>
                   <h3 className="font-display font-bold text-2xl sm:text-4xl text-white">
                     {activeChapter.title[lang]}
                   </h3>
@@ -127,16 +131,63 @@ export function WorldLoreSection() {
                 </div>
               </div>
 
+              {/* Animated SVG Story Map Road Connector (Desktop) */}
+              <div className="hidden lg:block relative px-12 pt-1 pb-0.5" aria-hidden="true">
+                <svg viewBox="0 0 1000 24" className="w-full h-6 overflow-visible">
+                  <path
+                    d="M 20 12 L 980 12"
+                    fill="none"
+                    stroke="var(--color-border-emphasized)"
+                    strokeWidth="2"
+                    strokeDasharray="6 6"
+                  />
+                  <motion.path
+                    d="M 20 12 L 980 12"
+                    fill="none"
+                    stroke="var(--color-accent)"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    initial={false}
+                    animate={{
+                      pathLength: STORY_CHAPTERS.length > 1 ? chapterIdx / (STORY_CHAPTERS.length - 1) : 1,
+                    }}
+                    transition={{ type: 'spring', stiffness: 220, damping: 28 }}
+                    style={{
+                      filter: 'drop-shadow(0 0 6px color-mix(in srgb, var(--color-accent) 70%, transparent))',
+                    }}
+                  />
+                  {STORY_CHAPTERS.map((ch, idx) => {
+                    const cx = 20 + (960 * idx) / (STORY_CHAPTERS.length - 1);
+                    const reached = idx <= chapterIdx;
+                    const active = idx === chapterIdx;
+                    return (
+                      <g key={ch.id}>
+                        <circle
+                          cx={cx}
+                          cy={12}
+                          r={active ? 7 : 5}
+                          fill={reached ? 'var(--color-accent)' : 'var(--color-background-card)'}
+                          stroke={reached ? 'var(--color-accent)' : 'var(--color-border-emphasized)'}
+                          strokeWidth="2"
+                        />
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+
               {/* 5 Interactive Chapter Timeline Nodes */}
               <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-stretch">
                 {STORY_CHAPTERS.map((ch, idx) => {
                   const selected = idx === chapterIdx;
                   return (
-                    <button
+                    <motion.button
                       key={ch.id}
                       type="button"
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.98 }}
                       onClick={() => setChapterIdx(idx)}
-                      className="p-4 rounded-xl text-left flex flex-col justify-between h-full transition-all cursor-pointer"
+                      className="p-4 rounded-xl text-left flex flex-col justify-between h-full transition-colors cursor-pointer"
                       style={{
                         backgroundColor: selected
                           ? 'var(--color-accent-muted)'
@@ -146,18 +197,18 @@ export function WorldLoreSection() {
                           : '1px solid var(--color-border)',
                       }}
                     >
-                      <div className="flex items-center justify-between mb-1.5">
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
                         <span
-                          className="font-mono text-xs font-bold uppercase"
+                          className="font-mono text-xs font-bold uppercase whitespace-nowrap"
                           style={{ color: 'var(--color-text-accent)' }}
                         >
                           {ch.tag}
                         </span>
                         <span
-                          className="font-mono text-[11px]"
+                          className="font-mono text-[11px] whitespace-nowrap"
                           style={{ color: 'var(--color-text-secondary)' }}
                         >
-                          0{idx + 1}
+                          {ch.stagesLabel[lang]}
                         </span>
                       </div>
                       <div
@@ -166,7 +217,7 @@ export function WorldLoreSection() {
                       >
                         {ch.title[lang]}
                       </div>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -200,7 +251,9 @@ export function WorldLoreSection() {
                       }}
                     >
                       <div
-                        className="w-11 h-11 rounded-xl p-1.5 flex items-center justify-center shrink-0"
+                        className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 overflow-hidden ${
+                          entry.isPortrait ? '' : 'p-1.5'
+                        }`}
                         style={{
                           backgroundColor: 'var(--color-background-surface)',
                           border: '1px solid var(--color-border)',
@@ -209,7 +262,11 @@ export function WorldLoreSection() {
                         <img
                           src={entry.icon}
                           alt={entry.title[lang]}
-                          className="w-full h-full object-contain pixel-art"
+                          className={
+                            entry.isPortrait
+                              ? 'w-full h-full object-cover object-top'
+                              : 'w-full h-full object-contain pixel-art'
+                          }
                         />
                       </div>
                       <div className="min-w-0">
@@ -237,7 +294,9 @@ export function WorldLoreSection() {
                   <div className="space-y-4">
                     <div className="flex items-center gap-4">
                       <div
-                        className="w-16 h-16 rounded-2xl p-2 flex items-center justify-center shrink-0"
+                        className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden pk-aura-ring ${
+                          activeCodex.isPortrait ? '' : 'p-2'
+                        }`}
                         style={{
                           backgroundColor: 'var(--color-accent-muted)',
                           border: '1px solid var(--color-border-emphasized)',
@@ -246,7 +305,11 @@ export function WorldLoreSection() {
                         <img
                           src={activeCodex.icon}
                           alt={activeCodex.title[lang]}
-                          className="w-full h-full object-contain pixel-art pk-logo-glow"
+                          className={
+                            activeCodex.isPortrait
+                              ? 'w-full h-full object-cover object-top'
+                              : 'w-full h-full object-contain pixel-art pk-logo-glow'
+                          }
                         />
                       </div>
                       <div>

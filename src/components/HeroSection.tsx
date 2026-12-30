@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import {
   ChevronDown,
   ChevronLeft,
@@ -13,6 +13,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { HERO_SLIDES } from '../data/gameData';
 import { useLanguage } from '../i18n/LanguageContext';
 import { AmbientParticles } from './AmbientParticles';
+import { MagneticWrap, TiltCard } from './MotionPrimitives';
 
 interface HeroSectionProps {
   onDownloadClick: () => void;
@@ -30,6 +31,12 @@ export function HeroSection({
   const { lang, t } = useLanguage();
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const bgParallaxY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
 
   useEffect(() => {
     if (paused) return;
@@ -46,11 +53,15 @@ export function HeroSection({
 
   return (
     <section
+      ref={sectionRef}
       id="top"
       className="relative min-h-[96dvh] flex flex-col justify-end pt-28 pb-10 md:pb-14 overflow-hidden"
     >
-      {/* Full-Bleed Continuous Ken Burns Game Art Stage */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
+      {/* Full-Bleed Continuous Ken Burns Game Art Stage with Scroll Parallax */}
+      <motion.div
+        style={{ y: bgParallaxY }}
+        className="absolute inset-0 z-0 pointer-events-none"
+      >
         <AnimatePresence mode="sync">
           <motion.img
             key={currentSlide.src}
@@ -79,7 +90,7 @@ export function HeroSection({
               'linear-gradient(180deg, color-mix(in srgb, var(--color-background-body) 72%, transparent) 0%, transparent 35%, color-mix(in srgb, var(--color-background-body) 96%, transparent) 100%)',
           }}
         />
-      </div>
+      </motion.div>
 
       {/* Floating Golden & Arcane Cyan Dust Motes */}
       <AmbientParticles />
@@ -124,10 +135,27 @@ export function HeroSection({
             </div>
 
             <h1 className="font-display font-extrabold text-4xl sm:text-5xl xl:text-[56px] leading-[1.12] tracking-tight">
-              <span className="block" style={{ color: 'var(--color-text-primary)' }}>
-                {t.hero.titleLine1}
+              <span className="block overflow-hidden">
+                <motion.span
+                  initial={{ y: '100%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  className="block"
+                  style={{ color: 'var(--color-text-primary)' }}
+                >
+                  {t.hero.titleLine1}
+                </motion.span>
               </span>
-              <span className="pk-gold-text block mt-1.5">{t.hero.titleLine2}</span>
+              <span className="block overflow-hidden mt-1.5">
+                <motion.span
+                  initial={{ y: '100%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                  className="pk-gold-shimmer block"
+                >
+                  {t.hero.titleLine2}
+                </motion.span>
+              </span>
             </h1>
 
             <div className="pk-diamond-divider">
@@ -143,15 +171,17 @@ export function HeroSection({
 
             {/* Primary & Secondary CTAs */}
             <div className="flex flex-wrap items-center gap-3.5 pt-1">
-              <div className="pk-primary-cta">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  onClick={onDownloadClick}
-                  icon={<Download className="w-5 h-5" />}
-                  label={`${t.hero.ctaPrimary} · ${latestVersion ? `v${latestVersion}` : t.hero.ctaSub}`}
-                />
-              </div>
+              <MagneticWrap>
+                <div className="pk-primary-cta pk-cta-sweep">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    onClick={onDownloadClick}
+                    icon={<Download className="w-5 h-5" />}
+                    label={`${t.hero.ctaPrimary} · ${latestVersion ? `v${latestVersion}` : t.hero.ctaSub}`}
+                  />
+                </div>
+              </MagneticWrap>
 
               <Button
                 variant="secondary"
@@ -180,7 +210,7 @@ export function HeroSection({
             </div>
           </motion.div>
 
-          {/* Right Floating Scene Showcase Deck */}
+          {/* Right Floating Scene Showcase Deck with 3D Tilt & Foil Sheen */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -189,7 +219,8 @@ export function HeroSection({
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
           >
-            <div className="pk-crest-frame rounded-2xl p-2">
+            <TiltCard maxTilt={6} glareOpacity={0.22} className="rounded-2xl">
+              <div className="pk-crest-frame rounded-2xl p-2">
               <div className="relative rounded-xl overflow-hidden bg-[#070A14] aspect-[16/10] group">
                 <AnimatePresence mode="sync">
                   <motion.img
@@ -296,6 +327,7 @@ export function HeroSection({
                 </div>
               </div>
             </div>
+            </TiltCard>
           </motion.div>
         </div>
       </div>

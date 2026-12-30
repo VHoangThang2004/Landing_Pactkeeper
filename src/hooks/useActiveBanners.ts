@@ -101,7 +101,7 @@ const FALLBACK_BANNERS: ActiveGachaBanner[] = [
   {
     id: 'slayer-rateup-fallback',
     name: 'Slay em all!',
-    description: 'Limited time rate up summon unit: SLAYER',
+    description: 'Limited time rate up summon unit: ROOK (SLAYER)',
     image: '/assets/banners/slayer_promo.png',
     isLimited: true,
     pityThreshold: 80,
@@ -112,7 +112,7 @@ const FALLBACK_BANNERS: ActiveGachaBanner[] = [
         type: 'Unit',
         definitionId: 7,
         classId: 3,
-        label: 'Slayer',
+        label: 'Rook (Slayer)',
         classLabel: 'Warrior',
         dropRatePercent: 1.96,
         unitId: 'slayer',
@@ -121,7 +121,7 @@ const FALLBACK_BANNERS: ActiveGachaBanner[] = [
         type: 'Unit',
         definitionId: 7,
         classId: 2,
-        label: 'Slayer',
+        label: 'Rook (Slayer)',
         classLabel: 'Tank',
         dropRatePercent: 1.96,
         unitId: 'slayer',
@@ -277,7 +277,10 @@ export function useActiveBanners(): UseActiveBannersResult {
   }, []);
 
   useEffect(() => {
-    void refresh();
+    const id = window.setTimeout(() => {
+      void refresh();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [refresh]);
 
   const featuredBanner =

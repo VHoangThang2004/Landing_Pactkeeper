@@ -254,10 +254,152 @@
     will-change: transform, opacity;
   }
 
+  /* Global mouse-following ambient spotlight across the 9x7 tactical grid */
+  .pk-grid-spotlight {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 400ms ease;
+    background: radial-gradient(
+      460px circle at var(--pk-mx, 50%) var(--pk-my, 25%),
+      color-mix(in srgb, var(--color-accent) 11%, transparent) 0%,
+      color-mix(in srgb, var(--color-info) 5%, transparent) 42%,
+      transparent 72%
+    );
+  }
+
+  /* Kinetic gold shimmer sweep for Hero headline */
+  @keyframes pkGoldShimmer {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  .pk-gold-shimmer {
+    background: linear-gradient(
+      115deg,
+      light-dark(#6c4500, #f2bf4e) 0%,
+      light-dark(#b87900, #fff0b8) 28%,
+      light-dark(#7d5000, #e6a82e) 55%,
+      light-dark(#c68708, #fff5cc) 78%,
+      light-dark(#5d3b00, #c88e1d) 100%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: pkGoldShimmer 6.5s ease-in-out infinite;
+  }
+
+  /* Periodic light sweep across primary CTA buttons */
+  @keyframes pkLightSweep {
+    0% {
+      transform: translateX(-140%) skewX(-22deg);
+      opacity: 0;
+    }
+    18% {
+      opacity: 0.45;
+    }
+    38% {
+      transform: translateX(260%) skewX(-22deg);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(260%) skewX(-22deg);
+      opacity: 0;
+    }
+  }
+
+  .pk-cta-sweep {
+    position: relative;
+    overflow: hidden;
+    border-radius: 9999px;
+  }
+
+  .pk-cta-sweep::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.45) 50%,
+      transparent 100%
+    );
+    pointer-events: none;
+    animation: pkLightSweep 4.6s ease-in-out infinite;
+  }
+
+  /* Rotating arcane aura ring for Lore Codex & featured banners */
+  @keyframes pkAuraSpin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .pk-aura-ring {
+    position: relative;
+  }
+
+  .pk-aura-ring::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    padding: 2px;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      var(--color-accent) 70deg,
+      transparent 140deg,
+      var(--color-info) 230deg,
+      transparent 310deg
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: pkAuraSpin 8s linear infinite;
+  }
+
+  /* Subtle hover border glow for interactive deck cards */
+  .pk-glow-card {
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 260ms ease,
+      border-color 220ms ease;
+  }
+
+  .pk-glow-card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 14px 30px -12px color-mix(in srgb, var(--color-accent) 28%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--color-accent) 36%, transparent);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .pk-dust-mote {
       animation: none !important;
       opacity: 0.25 !important;
+    }
+    .pk-gold-shimmer,
+    .pk-cta-sweep::after,
+    .pk-aura-ring::before {
+      animation: none !important;
     }
   }
 }
